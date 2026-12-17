@@ -28,21 +28,25 @@
     .actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
     .primary{background:var(--gold);color:#16170e}
     .secondary{background:#1a3828;color:#e8f0e9;border:1px solid var(--line)!important}
-    #paper{background:white;color:#222;padding:28px;margin:14px 0;border-radius:4px;position:relative;min-height:360px;overflow:hidden}
+    #paper{background:white;color:#222;padding:30px;margin:14px 0;border-radius:6px;position:relative;min-height:380px;overflow:hidden;border:2px solid #244b36;box-shadow:0 8px 24px rgba(0,0,0,.22)}
     #paper:after{content:"SAMPLE • DEMO • NOT AN OFFICIAL DOCUMENT";position:absolute;top:45%;left:0;right:0;text-align:center;font-size:26px;font-weight:bold;color:rgba(180,0,0,.13);transform:rotate(-24deg);pointer-events:none}
-    .paperhead{text-align:center;border-bottom:2px solid #244b36;padding-bottom:12px}
-    .paperhead h2{color:#174d32;margin:0 0 5px}
+    .paperhead{text-align:center;border-bottom:2px solid #244b36;padding-bottom:14px}
+    .paperhead h2{color:#174d32;margin:0 0 6px;letter-spacing:.5px}
     .paperhead p{margin:3px;font-size:12px}
-    .meta{display:flex;justify-content:space-between;gap:10px;margin:15px 0;font-size:13px}
-    .paperbody h3{color:#174d32}
+    .meta{display:flex;justify-content:space-between;gap:10px;margin:16px 0;font-size:13px;background:#f7faf8;padding:10px 12px;border-radius:6px;border:1px solid #dce6df}
+    .paperbody h3{color:#174d32;margin:14px 0 6px}
     .paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
     .paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
     .paperbody th{background:#e7efe9}
-    .bank-box{background:#f4f8f5;border:1px solid #c6d6cb;border-radius:6px;padding:10px 12px;margin:12px 0;font-size:13px;line-height:1.5}
+    .bank-box{background:#f4f8f5;border:1px solid #c6d6cb;border-radius:6px;padding:12px 14px;margin:14px 0;font-size:13px;line-height:1.6}
+    .sign-row{display:flex;justify-content:flex-end;margin-top:26px}
+    .sign-box{text-align:center;min-width:200px;padding-top:6px}
+    .sig-script{font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive;font-size:30px;color:#174d32;line-height:1.1;border-bottom:1px solid #555;padding:0 14px 4px}
+    .sig-label{font-size:11px;color:#555;margin-top:5px}
     .small{font-size:12px;color:#555}
-    .foot{border-top:1px solid #aaa;margin-top:28px;padding-top:10px;font-size:11px;color:#555}
+    .foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
     @media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}#paper{padding:18px}.meta{flex-direction:column}}
-    @media print{body{background:white}.no-print,header,main>.notice,main>.card,.tabs{display:none!important}main{padding:0;max-width:none}#paper{margin:0;border-radius:0;min-height:100vh;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+    @media print{body{background:white}.no-print,header,main>.notice,main>.card,.tabs{display:none!important}main{padding:0;max-width:none}#paper{margin:0;border-radius:0;border:none;box-shadow:none;min-height:100vh;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
   </style>
 </head>
 <body>
@@ -61,7 +65,12 @@
     <div class="card no-print">
       <h2>1. Select Document Type</h2>
       <div class="tabs" id="tabs">
-        <button class="active" data-type="receipt">Payment Receipt</button>
+        <button class="active" data-type="reg">Registration Certificate (Sample)</button>
+        <button data-type="gst">GST Charge Summary (Sample)</button>
+        <button data-type="noc">NOC Letter (Sample)</button>
+        <button data-type="tds">TDS Charge Summary (Sample)</button>
+        <button data-type="rbi">RBI Clearance Note (Sample)</button>
+        <button data-type="receipt">Payment Receipt</button>
         <button data-type="invoice">Business Invoice</button>
         <button data-type="estimate">Service Estimate</button>
         <button data-type="ack">Application Acknowledgment</button>
@@ -85,7 +94,7 @@
         </div>
         <div class="field">
           <label>Document Number</label>
-          <input id="number" placeholder="e.g. INV-001">
+          <input id="number" placeholder="e.g. DOC-001">
         </div>
         <div class="field">
           <label>Issue Date</label>
@@ -130,7 +139,7 @@
 
     <section id="paper">
       <div class="paperhead">
-        <h2 id="docTitle">PAYMENT RECEIPT</h2>
+        <h2 id="docTitle">REGISTRATION CERTIFICATE — SAMPLE</h2>
         <p id="bizOut">Your Business Name</p>
         <p id="contactOut"></p>
         <p><b>SAMPLE / DEMO — NOT AN OFFICIAL DOCUMENT</b></p>
@@ -170,6 +179,13 @@
         </div>
 
         <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
+
+        <div class="sign-row">
+          <div class="sign-box">
+            <div class="sig-script">Kundan</div>
+            <div class="sig-label">Authorized Signatory (Sample)</div>
+          </div>
+        </div>
       </div>
 
       <div class="foot">
@@ -180,8 +196,13 @@
 
   <script>
     const $ = id => document.getElementById(id);
-    let type = 'receipt';
+    let type = 'reg';
     const titles = {
+      reg: 'REGISTRATION CERTIFICATE — SAMPLE',
+      gst: 'GST CHARGE SUMMARY — SAMPLE',
+      noc: 'NOC LETTER — SAMPLE',
+      tds: 'TDS CHARGE SUMMARY — SAMPLE',
+      rbi: 'RBI CLEARANCE NOTE — SAMPLE',
       receipt: 'PAYMENT RECEIPT',
       invoice: 'BUSINESS INVOICE — SAMPLE',
       estimate: 'SERVICE ESTIMATE',
