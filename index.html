@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Studio — Demo</title>
+<style>
+:root{--bg:#06140f;--panel:#0d2118;--panel2:#142b20;--gold:#e8c64d;--line:#31513d;--muted:#a9b9ad;--white:#f5f7f3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06110d,#10271b);color:var(--white);font:15px Arial,sans-serif}
+header{padding:18px 16px;background:#081810;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand h1{font-size:19px;color:var(--gold);margin:0}.tag{font-size:11px;border:1px solid #8d7730;color:var(--gold);padding:6px 8px;border-radius:7px}
+main{max-width:850px;margin:auto;padding:14px}.notice{background:#102b20;border:1px solid #246044;border-radius:12px;padding:12px;color:#c9ddcf;font-size:13px;line-height:1.5;margin-bottom:14px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap;background:#12271d;border:1px solid var(--line);color:#dbe5dc;padding:10px;border-radius:8px}.tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:#c5d2c8;margin:0 0 6px}.field input,.field textarea,.field select{width:100%;background:#07170f;border:1px solid #355440;color:white;border-radius:8px;padding:12px;font-size:14px;outline:none}.field textarea{min-height:75px;resize:vertical}.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}.primary{background:var(--gold);color:#16170e}.secondary{background:#1a3828;color:#e8f0e9;border:1px solid var(--line)!important}
+#paper{background:white;color:#222;padding:28px;margin:14px 0;border-radius:4px;position:relative;min-height:360px;overflow:hidden}
+#paper:after{content:"SAMPLE • DEMO • NOT AN OFFICIAL DOCUMENT";position:absolute;top:45%;left:0;right:0;text-align:center;font-size:26px;font-weight:bold;color:rgba(180,0,0,.13);transform:rotate(-24deg);pointer-events:none}
+.paperhead{text-align:center;border-bottom:2px solid #244b36;padding-bottom:12px}.paperhead h2{color:#174d32;margin:0 0 5px}.paperhead p{margin:3px;font-size:12px}.meta{display:flex;justify-content:space-between;gap:10px;margin:15px 0;font-size:13px}.paperbody h3{color:#174d32}.paperbody table{width:100%;border-collapse:collapse;margin:14px 0}.paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}.paperbody th{background:#e7efe9}.small{font-size:12px;color:#555}.foot{border-top:1px solid #aaa;margin-top:28px;padding-top:10px;font-size:11px;color:#555}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}#paper{padding:18px}.meta{flex-direction:column}}
+@media print{body{background:white}.no-print,header,main>.notice,main>.card,.tabs{display:none!important}main{padding:0;max-width:none}#paper{margin:0;border-radius:0;min-height:100vh;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<header><div class="brand"><h1>◆ DOCUMENT STUDIO</h1><span class="tag">SAMPLE / DEMO</span></div></header>
+<main>
+<div class="notice">यह एक गैर-सरकारी नमूना डॉक्यूमेंट जनरेटर है। इसमें सरकारी लोगो, मुहर, GST/TDS प्रमाणपत्र, लॉटरी जीत का पत्र, RBI/NOC क्लियरेंस या सरकारी भुगतान निर्देश नहीं बनाए जाते। PDF पर SAMPLE / DEMO वॉटरमार्क रहेगा।</div>
+<div class="card no-print"><h2>1. डॉक्यूमेंट चुनें</h2><div class="tabs" id="tabs">
+<button class="active" data-type="receipt">Payment Receipt</button><button data-type="invoice">Business Invoice</button><button data-type="estimate">Service Estimate</button><button data-type="ack">Application Acknowledgment</button>
+</div></div>
+<div class="card no-print"><h2>2. जानकारी भरें</h2>
+<div class="grid">
+<div class="field"><label>Business / संस्था का नाम</label><input id="business" value="Your Business Name"></div>
+<div class="field"><label>संपर्क / ईमेल</label><input id="contact" placeholder="मोबाइल या ईमेल"></div>
+<div class="field"><label>ग्राहक का नाम</label><input id="customer" placeholder="ग्राहक का नाम"></div>
+<div class="field"><label>डॉक्यूमेंट नंबर</label><input id="number" placeholder="जैसे INV-001"></div>
+<div class="field"><label>तारीख</label><input id="date" type="date"></div>
+<div class="field"><label>राशि (₹)</label><input id="amount" type="number" min="0" step=".01" placeholder="0.00"></div>
+<div class="field full"><label>सेवा / विवरण</label><textarea id="description" placeholder="वास्तव में दी गई सेवा या भुगतान का विवरण"></textarea></div>
+<div class="field full"><label>अतिरिक्त टिप्पणी</label><textarea id="notes" placeholder="वैकल्पिक टिप्पणी"></textarea></div>
+</div><div class="actions" style="margin-top:14px"><button class="primary" id="preview">Preview Update</button><button class="secondary" id="download">Download / Save PDF</button></div>
+<p class="small">PDF के लिए प्रिंट विंडो खुलेगी। वहाँ “Save as PDF” चुनें।</p>
+</div>
+<section id="paper">
+<div class="paperhead"><h2 id="docTitle">PAYMENT RECEIPT</h2><p id="bizOut">Your Business Name</p><p id="contactOut"></p><p><b>SAMPLE / DEMO — NOT AN OFFICIAL DOCUMENT</b></p></div>
+<div class="meta"><span id="dateOut">Date: —</span><span id="numOut">Document No.: —</span></div>
+<div class="paperbody"><p><b>Prepared for:</b> <span id="customerOut">—</span></p><h3>Details</h3><p id="descOut">—</p>
+<table><tr><th>Description</th><th>Amount</th></tr><tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr><tr><th>Total</th><th id="totalOut">₹0.00</th></tr></table>
+<p><b>Additional note:</b> <span id="notesOut">—</span></p></div>
+<div class="foot">यह केवल रिकॉर्ड/नमूने के लिए है। यह सरकारी प्रमाणपत्र, टैक्स चालान, टैक्स भुगतान रसीद, लॉटरी पुरस्कार-पत्र या भुगतान की सरकारी मांग का प्रमाण नहीं है। वास्तविक टैक्स दस्तावेज़ संबंधित अधिकृत पोर्टल/पंजीकृत संस्था से ही प्राप्त करें।</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let type='receipt';
+const titles={receipt:'PAYMENT RECEIPT',invoice:'BUSINESS INVOICE — SAMPLE',estimate:'SERVICE ESTIMATE',ack:'APPLICATION ACKNOWLEDGMENT'};
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.type;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));update()}));
+function update(){
+$('docTitle').textContent=titles[type];
+$('bizOut').textContent=$('business').value||'—';$('contactOut').textContent=$('contact').value;
+$('customerOut').textContent=$('customer').value||'—';$('numOut').textContent='Document No.: '+($('number').value||'—');
+$('dateOut').textContent='Date: '+($('date').value||'—');$('descOut').textContent=$('description').value||'—';
+$('itemOut').textContent=$('description').value||'Service / Payment';
+let a=Number($('amount').value||0).toLocaleString('en-IN',{style:'currency',currency:'INR'});$('amountOut').textContent=a;$('totalOut').textContent=a;$('notesOut').textContent=$('notes').value||'—';
+}
+document.querySelectorAll('input,textarea').forEach(e=>e.addEventListener('input',update));
+$('preview').addEventListener('click',update);
+$('download').addEventListener('click',()=>{update();window.print()});
+$('date').value=new Date().toISOString().slice(0,10);update();
+</script></body></html>

@@ -1,1 +1,0 @@
-# Create-kerla-lottery-certificate-
