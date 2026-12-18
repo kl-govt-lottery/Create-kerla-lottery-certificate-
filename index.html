@@ -1,339 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kundan Lottery — Document Studio (Demo)</title>
-  <style>
-    :root{
-      --bg:#120d1d;
-      --panel:#1b142c;
-      --panel2:#251b3d;
-      --gold:#f3c846;
-      --line:#47376b;
-      --muted:#c6bddb;
-      --white:#faf8ff;
-    }
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      background:radial-gradient(circle at top,#2b1c4a,#120d1d 65%);
-      color:var(--white);
-      font:15px Arial,sans-serif;
-    }
-    header{
-      padding:18px 16px;
-      background:#0e0917;
-      border-bottom:1px solid var(--line);
-      position:sticky;
-      top:0;
-      z-index:2;
-    }
-    .brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .brand h1{font-size:19px;color:var(--gold);margin:0}
-    .tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
-    main{max-width:850px;margin:auto;padding:14px}
-    .notice{
-      background:#1e1633;
-      border:1px solid #594487;
-      border-radius:12px;
-      padding:12px;
-      color:#dfd8f0;
-      font-size:13px;
-      line-height:1.5;
-      margin-bottom:14px;
-    }
-    .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
-    .tabs button{
-      white-space:nowrap;
-      background:#1f1733;
-      border:1px solid var(--line);
-      color:#e8e2f5;
-      padding:10px;
-      border-radius:8px;
-      cursor:pointer;
-    }
-    .tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
-    .card{
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:13px;
-      padding:15px;
-      margin:12px 0;
-    }
-    .card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .field label{display:block;font-size:12px;color:#d6cde8;margin:0 0 6px}
-    .field input,.field textarea,.field select{
-      width:100%;
-      background:#110b1d;
-      border:1px solid #554280;
-      color:white;
-      border-radius:8px;
-      padding:12px;
-      font-size:14px;
-      outline:none;
-    }
-    .field textarea{min-height:75px;resize:vertical}
-    .full{grid-column:1/-1}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}
-    .actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
-    .primary{background:var(--gold);color:#16170e}
-    .secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
-    #paper{
-      background:#fffdf7;
-      color:#222;
-      padding:30px;
-      margin:14px 0;
-      border-radius:6px;
-      position:relative;
-      min-height:380px;
-      overflow:hidden;
-      border:2px solid #432e6e;
-      box-shadow:0 8px 24px rgba(0,0,0,.28);
-    }
-    #paper:after{
-      content:"SAMPLE • DEMO • NOT AN OFFICIAL DOCUMENT";
-      position:absolute;
-      top:45%;
-      left:0;
-      right:0;
-      text-align:center;
-      font-size:26px;
-      font-weight:bold;
-      color:rgba(180,0,0,.13);
-      transform:rotate(-24deg);
-      pointer-events:none;
-    }
-    .paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
-    .paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
-    .paperhead p{margin:3px;font-size:12px}
-    .meta{
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      margin:16px 0;
-      font-size:13px;
-      background:#f4effc;
-      padding:10px 12px;
-      border-radius:6px;
-      border:1px solid #d7cceb;
-    }
-    .paperbody h3{color:#35215c;margin:14px 0 6px}
-    .paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
-    .paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
-    .paperbody th{background:#ebe4f7}
-    .bank-box{
-      background:#f4effc;
-      border:1px solid #d2c6e8;
-      border-radius:6px;
-      padding:12px 14px;
-      margin:14px 0;
-      font-size:13px;
-      line-height:1.6;
-    }
-    .sign-row{display:flex;justify-content:flex-end;margin-top:26px}
-    .sign-box{text-align:center;min-width:200px;padding-top:6px}
-    .sig-script{
-      font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive;
-      font-size:30px;
-      color:#35215c;
-      line-height:1.1;
-      border-bottom:1px solid #555;
-      padding:0 14px 4px;
-    }
-    .sig-label{font-size:11px;color:#555;margin-top:5px}
-    .small{font-size:12px;color:#c6bddb}
-    .foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
-    @media(max-width:560px){
-      .grid{grid-template-columns:1fr}
-      .full{grid-column:auto}
-      #paper{padding:18px}
-      .meta{flex-direction:column}
-    }
-    @media print{
-      body{background:white}
-      .no-print,header,main>.notice,main>.card,.tabs{display:none!important}
-      main{padding:0;max-width:none}
-      #paper{
-        margin:0;
-        border-radius:0;
-        border:none;
-        box-shadow:none;
-        min-height:100vh;
-        print-color-adjust:exact;
-        -webkit-print-color-adjust:exact;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kundan Lottery — Document Studio (Demo)</title>
+<style>
+:root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff; }
+*{box-sizing:border-box}
+body{margin:0; background:radial-gradient(circle at top,#2b1c4a,#120d1d 65%); color:var(--white); font:15px Arial,sans-serif; }
+header{padding:18px 16px; background:#0e0917; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h1{font-size:19px;color:var(--gold);margin:0}
+.tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
+main{max-width:850px;margin:auto;padding:14px}
+.notice{background:#1e1633; border:1px solid #594487; border-radius:12px; padding:12px; color:#dfd8f0; font-size:13px; line-height:1.5; margin-bottom:14px; }
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
+.tabs button{white-space:nowrap; background:#1f1733; border:1px solid var(--line); color:#e8e2f5; padding:10px; border-radius:8px; cursor:pointer; }
+.tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px; margin:12px 0; }
+.card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;font-size:12px;color:#d6cde8;margin:0 0 6px}
+.field input,.field textarea,.field select{width:100%; background:#110b1d; border:1px solid #554280; color:white; border-radius:8px; padding:12px; font-size:14px; outline:none; }
+.field textarea{min-height:75px;resize:vertical}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
+.primary{background:var(--gold);color:#16170e}
+.secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
+#paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28); }
+#paper:after{content:"SAMPLE • DEMO • NOT AN OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none; }
+.paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
+.paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
+.paperhead p{margin:3px;font-size:12px}
+.meta{display:flex; justify-content:space-between; gap:10px; margin:16px 0; font-size:13px; background:#f4effc; padding:10px 12px; border-radius:6px; border:1px solid #d7cceb; }
+.paperbody h3{color:#35215c;margin:14px 0 6px}
+.paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
+.paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
+.paperbody th{background:#ebe4f7}
+.bank-box{background:#f4effc; border:1px solid #d2c6e8; border-radius:6px; padding:12px 14px; margin:14px 0; font-size:13px; line-height:1.6; }
+.sign-row{display:flex;justify-content:flex-end;margin-top:26px}
+.sign-box{text-align:center;min-width:200px;padding-top:6px}
+.sig-script{font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive; font-size:30px; color:#35215c; line-height:1.1; border-bottom:1px solid #555; padding:0 14px 4px; }
+.sig-label{font-size:11px;color:#555;margin-top:5px}
+.small{font-size:12px;color:#c6bddb}
+.foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
+
+/* Hidden on screen; shown only during print/PDF export */
+#letterPrintView{
+  display:none;
+  width:100%;
+  max-width:800px;
+  min-height:270mm;
+  margin:0 auto;
+  padding:22px;
+  background:#fff5e9;
+  color:#292929;
+  border:2px solid #d94b4b;
+  position:relative;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+}
+#letterPrintView .watermark{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-35deg);
+  font-size:75px;
+  font-weight:bold;
+  color:rgba(80,80,80,0.09);
+  white-space:nowrap;
+  pointer-events:none;
+}
+#letterPrintView .header{text-align:center;padding:5px}
+#letterPrintView .header h2{color:#285b9d;font-size:23px;margin:8px 0 3px}
+#letterPrintView .header p{font-size:12px;margin:0}
+#letterPrintView .demo-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
+#letterPrintView .address{
+  border:1px solid #ddd3c6;
+  background:rgba(255,255,255,0.45);
+  padding:10px;
+  margin-top:15px;
+  font-size:11px;
+  line-height:1.6;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+#letterPrintView h3{color:#3975b9;font-size:19px;margin:24px 0 16px}
+#letterPrintView .details{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  font-size:12px;
+  line-height:2;
+}
+#letterPrintView .description,
+#letterPrintView .account,
+#letterPrintView .refund{margin-top:18px;font-size:12px;line-height:1.65}
+#letterPrintView .refund{font-weight:bold}
+#letterPrintView .stamp{
+  width:75px;
+  height:75px;
+  border:2px solid #315c9b;
+  border-radius:50%;
+  color:#315c9b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:10px;
+  font-weight:bold;
+  margin-top:15px;
+}
+#letterPrintView .note{
+  border-top:2px solid #bd5353;
+  margin-top:14px;
+  padding-top:8px;
+  color:#b74444;
+  font-size:11px;
+  line-height:1.8;
+}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  #paper{padding:18px}
+  .meta{flex-direction:column}
+}
+
+@media print{
+  body{background:#fff;margin:0;padding:0}
+  .no-print,header,main>.notice,main>.card,.tabs,#paper{display:none!important}
+  main{padding:0;max-width:none}
+  #letterPrintView{
+    display:block!important;
+    background:#fff5e9!important;
+    border:2px solid #d94b4b!important;
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+  @page{size:A4;margin:8mm}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>◆ KUNDAN LOTTERY — DOC STUDIO</h1>
-      <span class="tag">SAMPLE / DEMO</span>
+<header>
+  <div class="brand">
+    <h1>◆ KUNDAN LOTTERY — DOC STUDIO</h1>
+    <span class="tag">SAMPLE / DEMO</span>
+  </div>
+</header>
+<main>
+  <div class="notice">
+    Non-official sample document generator for Kundan Lottery records. No government branding, official seals, or statutory claims are included. A SAMPLE / DEMO watermark remains on exported PDFs.
+  </div>
+  <div class="card no-print">
+    <h2>1. Select Document Type</h2>
+    <div class="tabs" id="tabs">
+      <button class="active" data-type="reg">Registration Certificate (Sample)</button>
+      <button data-type="gst">GST Charge Summary (Sample)</button>
+      <button data-type="noc">NOC Letter (Sample)</button>
+      <button data-type="tds">TDS Charge Summary (Sample)</button>
+      <button data-type="rbi">RBI Clearance Note (Sample)</button>
+      <button data-type="receipt">Payment Receipt</button>
+      <button data-type="invoice">Business Invoice</button>
+      <button data-type="estimate">Service Estimate</button>
+      <button data-type="ack">Application Acknowledgment</button>
     </div>
-  </header>
-  <main>
-    <div class="notice">
-      Non-official sample document generator for Kundan Lottery records. No government branding, official seals, or statutory claims are included. A SAMPLE / DEMO watermark remains on exported PDFs.
-    </div>
-    <div class="card no-print">
-      <h2>1. Select Document Type</h2>
-      <div class="tabs" id="tabs">
-        <button class="active" data-type="reg">Registration Certificate (Sample)</button>
-        <button data-type="gst">GST Charge Summary (Sample)</button>
-        <button data-type="noc">NOC Letter (Sample)</button>
-        <button data-type="tds">TDS Charge Summary (Sample)</button>
-        <button data-type="rbi">RBI Clearance Note (Sample)</button>
-        <button data-type="receipt">Payment Receipt</button>
-        <button data-type="invoice">Business Invoice</button>
-        <button data-type="estimate">Service Estimate</button>
-        <button data-type="ack">Application Acknowledgment</button>
+  </div>
+  <div class="card no-print">
+    <h2>2. Enter Details</h2>
+    <div class="grid">
+      <div class="field">
+        <label>Business / Organization Name</label>
+        <input id="business" value="Kundan Lottery (Sample)">
+      </div>
+      <div class="field">
+        <label>Contact / Email</label>
+        <input id="contact" placeholder="Phone number or email">
+      </div>
+      <div class="field">
+        <label>Customer / Recipient Name</label>
+        <input id="customer" placeholder="Customer name">
+      </div>
+      <div class="field">
+        <label>Document Number</label>
+        <input id="number" placeholder="e.g. KL-001">
+      </div>
+      <div class="field">
+        <label>Issue Date</label>
+        <input id="issueDate" type="date">
+      </div>
+      <div class="field">
+        <label>Amount (₹)</label>
+        <input id="amount" type="number" min="0" step=".01" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>Account Holder Name</label>
+        <input id="accountHolder" placeholder="Enter account holder name">
+      </div>
+      <div class="field">
+        <label>Bank Name</label>
+        <input id="bankName" placeholder="e.g. State Bank of India">
+      </div>
+      <div class="field">
+        <label>Account Number</label>
+        <input id="accountNumber" placeholder="Enter account number">
+      </div>
+      <div class="field">
+        <label>IFSC Code</label>
+        <input id="ifscCode" placeholder="e.g. SBIN0000123">
+      </div>
+      <div class="field full">
+        <label>Service / Description</label>
+        <textarea id="description" placeholder="Details of entry or record"></textarea>
+      </div>
+      <div class="field full">
+        <label>Additional Notes</label>
+        <textarea id="notes" placeholder="Optional notes"></textarea>
       </div>
     </div>
-    <div class="card no-print">
-      <h2>2. Enter Details</h2>
-      <div class="grid">
-        <div class="field">
-          <label>Business / Organization Name</label>
-          <input id="business" value="Kundan Lottery (Sample)">
-        </div>
-        <div class="field">
-          <label>Contact / Email</label>
-          <input id="contact" placeholder="Phone number or email">
-        </div>
-        <div class="field">
-          <label>Customer / Recipient Name</label>
-          <input id="customer" placeholder="Customer name">
-        </div>
-        <div class="field">
-          <label>Document Number</label>
-          <input id="number" placeholder="e.g. KL-001">
-        </div>
-        <div class="field">
-          <label>Issue Date</label>
-          <input id="issueDate" type="date">
-        </div>
-        <div class="field">
-          <label>Amount (₹)</label>
-          <input id="amount" type="number" min="0" step=".01" placeholder="0.00">
-        </div>
-        <div class="field">
-          <label>Account Holder Name</label>
-          <input id="accountHolder" placeholder="Enter account holder name">
-        </div>
-        <div class="field">
-          <label>Bank Name</label>
-          <input id="bankName" placeholder="e.g. State Bank of India">
-        </div>
-        <div class="field">
-          <label>Account Number</label>
-          <input id="accountNumber" placeholder="Enter account number">
-        </div>
-        <div class="field">
-          <label>IFSC Code</label>
-          <input id="ifscCode" placeholder="e.g. SBIN0000123">
-        </div>
-        <div class="field full">
-          <label>Service / Description</label>
-          <textarea id="description" placeholder="Details of entry or record"></textarea>
-        </div>
-        <div class="field full">
-          <label>Additional Notes</label>
-          <textarea id="notes" placeholder="Optional notes"></textarea>
-        </div>
-      </div>
-      <div class="actions" style="margin-top:14px">
-        <button class="primary" id="preview">Update Preview</button>
-        <button class="secondary" id="download">Download / Save PDF</button>
-      </div>
-      <p class="small">A print window will open for PDF export. Choose “Save as PDF” there.</p>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="primary" id="preview">Update Preview</button>
+      <button type="button" class="secondary" id="download">Download / Save PDF</button>
     </div>
-    <section id="paper">
-      <div class="paperhead">
-        <h2 id="docTitle">REGISTRATION CERTIFICATE — SAMPLE</h2>
-        <p id="bizOut">Kundan Lottery (Sample)</p>
-        <p id="contactOut"></p>
-        <p><b>SAMPLE / DEMO — NOT AN OFFICIAL DOCUMENT</b></p>
+    <p class="small">A print window will open for PDF export. Choose “Save as PDF” there.</p>
+  </div>
+
+  <section id="paper">
+    <div class="paperhead">
+      <h2 id="docTitle">REGISTRATION CERTIFICATE — SAMPLE</h2>
+      <p id="bizOut">Kundan Lottery (Sample)</p>
+      <p id="contactOut"></p>
+      <p><b>SAMPLE / DEMO — NOT AN OFFICIAL DOCUMENT</b></p>
+    </div>
+    <div class="meta">
+      <span id="issueDateOut">Issue Date: —</span>
+      <span id="numOut">Document No.: —</span>
+    </div>
+    <div class="paperbody">
+      <p><b>Prepared for:</b> <span id="customerOut">—</span></p>
+      <h3>Details</h3>
+      <p id="descOut">—</p>
+      <table>
+        <tr><th>Description</th><th>Amount</th></tr>
+        <tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr>
+        <tr><th>Total</th><th id="totalOut">₹0.00</th></tr>
+      </table>
+      <div class="bank-box">
+        <b>Bank Details:</b><br>
+        Account Holder Name: <span id="accountHolderOut">—</span><br>
+        Bank Name: <span id="bankNameOut">—</span><br>
+        Account Number: <span id="accountNumberOut">—</span><br>
+        IFSC Code: <span id="ifscCodeOut">—</span>
       </div>
-      <div class="meta">
-        <span id="issueDateOut">Issue Date: —</span>
-        <span id="numOut">Document No.: —</span>
-      </div>
-      <div class="paperbody">
-        <p><b>Prepared for:</b> <span id="customerOut">—</span></p>
-        <h3>Details</h3>
-        <p id="descOut">—</p>
-        <table>
-          <tr><th>Description</th><th>Amount</th></tr>
-          <tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr>
-          <tr><th>Total</th><th id="totalOut">₹0.00</th></tr>
-        </table>
-        <div class="bank-box">
-          <b>Bank Details:</b><br>
-          Account Holder Name: <span id="accountHolderOut">—</span><br>
-          Bank Name: <span id="bankNameOut">—</span><br>
-          Account Number: <span id="accountNumberOut">—</span><br>
-          IFSC Code: <span id="ifscCodeOut">—</span>
+      <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
+      <div class="sign-row">
+        <div class="sign-box">
+          <div class="sig-script">Kundan</div>
+          <div class="sig-label">Authorized Signatory (Sample)</div>
         </div>
-        <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
-        <div class="sign-row">
-          <div class="sign-box">
-            <div class="sig-script">Kundan</div>
-            <div class="sig-label">Authorized Signatory (Sample)</div>
-          </div>
-        </div>
       </div>
-      <div class="foot">
-        Sample record only. Not a government certificate, tax invoice, or official lottery authority document.
-      </div>
-    </section>
-  </main>
-  <script>
-    const $ = id => document.getElementById(id);
-    let type = 'reg';
-    const titles = {
-      reg: 'REGISTRATION CERTIFICATE — SAMPLE',
-      gst: 'GST CHARGE SUMMARY — SAMPLE',
-      noc: 'NOC LETTER — SAMPLE',
-      tds: 'TDS CHARGE SUMMARY — SAMPLE',
-      rbi: 'RBI CLEARANCE NOTE — SAMPLE',
-      receipt: 'PAYMENT RECEIPT',
-      invoice: 'BUSINESS INVOICE — SAMPLE',
-      estimate: 'SERVICE ESTIMATE',
-      ack: 'APPLICATION ACKNOWLEDGMENT'
-    };
-    document.querySelectorAll('#tabs button').forEach(b => {
-      b.addEventListener('click', () => {
-        type = b.dataset.type;
-        document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
-        update();
-      });
-    });
-    function update() {
-      $('docTitle').textContent = titles[type];
-      $('bizOut').textContent = $('business').value || '—';
-      $('contactOut').textContent = $('contact').value;
-      $('customerOut').textContent = $('customer').value || '—';
-      $('numOut').textContent = 'Document No.: ' + ($('number').value || '—');
-      $('issueDateOut').textContent = 'Issue Date: ' + ($('issueDate').value || '—');
-      $('descOut').textContent = $('description').value || '—';
-      $('itemOut').textContent = $('description').value || 'Service / Payment';
-      const formattedAmount = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-      $('amountOut').textContent = formattedAmount;
-      $('totalOut').textContent = formattedAmount;
-      $('accountHolderOut').textContent = $('accountHolder').value || '—';
-      $('bankNameOut').textContent = $('bankName').value || '—';
-      $('accountNumberOut').textContent = $('accountNumber').value || '—';
-      $('ifscCodeOut').textContent = $('ifscCode').value || '—';
-      $('notesOut').textContent = $('notes').value || '—';
-    }
-    document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
-    $('preview').addEventListener('click', update);
-    $('download').addEventListener('click', () => { update(); window.print(); });
-    $('issueDate').value = new Date().toISOString().slice(0, 10);
+    </div>
+    <div class="foot">Sample record only. Not a government certificate, tax invoice, or official lottery authority document.</div>
+  </section>
+
+  <section id="letterPrintView" aria-hidden="true">
+    <div class="watermark">SAMPLE</div>
+    <div class="header">
+      <h2>LOTTERY REGISTRATION</h2>
+      <p>Registration Letter – Demonstration Template</p>
+      <div class="demo-label">SAMPLE – NOT AN OFFICIAL DOCUMENT</div>
+    </div>
+    <div class="address">
+      <div id="lv_addr"></div>
+      <div id="lv_contact"></div>
+    </div>
+    <h3>Lottery Registration Letter</h3>
+    <div class="details">
+      <div id="lv_left"></div>
+      <div id="lv_right"></div>
+    </div>
+    <div class="description">
+      <p><b>Respected Sir/Madam:</b></p>
+      This is a sample lottery registration letter created for demonstration purposes only.
+      <p>This document does not confirm any lottery win, payment requirement, prize claim or government registration.</p>
+    </div>
+    <div class="account" id="lv_account"></div>
+    <div class="stamp">SAMPLE<br>DEMO</div>
+    <div class="refund" id="lv_notes"></div>
+    <div class="note">
+      <b>Note :-</b><br>
+      1. This is not an official lottery document.<br>
+      2. No prize or payment is guaranteed.<br>
+      3. Do not make any payment based on this sample.
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let type = 'reg';
+const titles = {
+  reg: 'REGISTRATION CERTIFICATE — SAMPLE',
+  gst: 'GST CHARGE SUMMARY — SAMPLE',
+  noc: 'NOC LETTER — SAMPLE',
+  tds: 'TDS CHARGE SUMMARY — SAMPLE',
+  rbi: 'RBI CLEARANCE NOTE — SAMPLE',
+  receipt: 'PAYMENT RECEIPT',
+  invoice: 'BUSINESS INVOICE — SAMPLE',
+  estimate: 'SERVICE ESTIMATE',
+  ack: 'APPLICATION ACKNOWLEDGMENT'
+};
+
+document.querySelectorAll('#tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    type = b.dataset.type;
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
     update();
-  </script>
+  });
+});
+
+function update() {
+  $('docTitle').textContent = titles[type];
+  $('bizOut').textContent = $('business').value || '—';
+  $('contactOut').textContent = $('contact').value;
+  $('customerOut').textContent = $('customer').value || '—';
+  $('numOut').textContent = 'Document No.: ' + ($('number').value || '—');
+  $('issueDateOut').textContent = 'Issue Date: ' + ($('issueDate').value || '—');
+  $('descOut').textContent = $('description').value || '—';
+  $('itemOut').textContent = $('description').value || 'Service / Payment';
+  const formattedAmount = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+  $('amountOut').textContent = formattedAmount;
+  $('totalOut').textContent = formattedAmount;
+  $('accountHolderOut').textContent = $('accountHolder').value || '—';
+  $('bankNameOut').textContent = $('bankName').value || '—';
+  $('accountNumberOut').textContent = $('accountNumber').value || '—';
+  $('ifscCodeOut').textContent = $('ifscCode').value || '—';
+  $('notesOut').textContent = $('notes').value || '—';
+}
+
+function syncLetterPrintView() {
+  const biz = $('business').value || 'Sample Office Address';
+  const contact = $('contact').value || 'demo@example.com / 0000000000';
+  const customer = $('customer').value || 'SAMPLE USER';
+  const docNo = $('number').value || 'DEMO123456';
+  const dateVal = $('issueDate').value || '—';
+  const desc = $('description').value || 'Demonstration entry';
+  const notes = $('notes').value || 'Sample Registration Details – For Display Only';
+  const amt = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+
+  $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
+  $('lv_contact').innerHTML = `<b>Contact:</b> ${contact}`;
+  $('lv_left').innerHTML = `
+    <b>To:</b> ${customer}<br>
+    <b>Document No.:</b> ${docNo}<br>
+    <b>Amount:</b> ${amt}<br>
+    <b>Type:</b> ${titles[type]}
+  `;
+  $('lv_right').innerHTML = `
+    <b>Customer Name:</b> ${customer}<br>
+    <b>Account No:</b> ${$('accountNumber').value || 'XXXX00001234'}<br>
+    <b>IFSC Code:</b> ${$('ifscCode').value || 'DEMO0000001'}<br>
+    <b>Date:</b> ${dateVal}
+  `;
+  $('lv_account').innerHTML = `
+    <b>Account Details:</b><br>
+    Name: ${$('accountHolder').value || 'DEMO ACCOUNT'}<br>
+    Bank: ${$('bankName').value || '—'}<br>
+    A/C No: ${$('accountNumber').value || 'XXXX00000000'}<br>
+    IFSC Code: ${$('ifscCode').value || 'DEMO0000000'}
+  `;
+  $('lv_notes').textContent = notes;
+}
+
+document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
+$('preview').addEventListener('click', update);
+$('download').addEventListener('click', () => {
+  update();
+  syncLetterPrintView();
+  window.print();
+});
+
+$('issueDate').value = new Date().toISOString().slice(0, 10);
+update();
+</script>
 </body>
 </html>
