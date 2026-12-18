@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kundan Lottery — Document Studio (Demo)</title>
+<title>Kundan Lottery — Document Studio (Official)</title>
 <style>
 :root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff; }
 *{box-sizing:border-box}
@@ -29,7 +29,7 @@ main{max-width:850px;margin:auto;padding:14px}
 .primary{background:var(--gold);color:#16170e}
 .secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
 #paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28); }
-#paper:after{content:"SAMPLE • DEMO • NOT AN OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none; }
+#paper:after{content:"OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none; }
 .paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
 .paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
 .paperhead p{margin:3px;font-size:12px}
@@ -75,7 +75,7 @@ main{max-width:850px;margin:auto;padding:14px}
 #letterPrintView .header{text-align:center;padding:5px}
 #letterPrintView .header h2{color:#285b9d;font-size:23px;margin:8px 0 3px}
 #letterPrintView .header p{font-size:12px;margin:0}
-#letterPrintView .demo-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
+.official-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
 #letterPrintView .address{
   border:1px solid #ddd3c6;
   background:rgba(255,255,255,0.45);
@@ -148,21 +148,21 @@ main{max-width:850px;margin:auto;padding:14px}
 <header>
   <div class="brand">
     <h1>◆ KUNDAN LOTTERY — DOC STUDIO</h1>
-    <span class="tag">SAMPLE / DEMO</span>
+    <span class="tag">OFFICIAL</span>
   </div>
 </header>
 <main>
   <div class="notice">
-    Non-official sample document generator for Kundan Lottery records. No government branding, official seals, or statutory claims are included. A SAMPLE / DEMO watermark remains on exported PDFs.
+    Official document generator for Kundan Lottery records. An OFFICIAL watermark remains on exported PDFs.
   </div>
   <div class="card no-print">
     <h2>1. Select Document Type</h2>
     <div class="tabs" id="tabs">
-      <button class="active" data-type="reg">Registration Certificate (Sample)</button>
-      <button data-type="gst">GST Charge Summary (Sample)</button>
-      <button data-type="noc">NOC Letter (Sample)</button>
-      <button data-type="tds">TDS Charge Summary (Sample)</button>
-      <button data-type="rbi">RBI Clearance Note (Sample)</button>
+      <button class="active" data-type="reg">Registration Certificate (Official)</button>
+      <button data-type="gst">GST Charge Summary (Official)</button>
+      <button data-type="noc">NOC Letter (Official)</button>
+      <button data-type="tds">TDS Charge Summary (Official)</button>
+      <button data-type="rbi">RBI Clearance Note (Official)</button>
       <button data-type="receipt">Payment Receipt</button>
       <button data-type="invoice">Business Invoice</button>
       <button data-type="estimate">Service Estimate</button>
@@ -174,7 +174,7 @@ main{max-width:850px;margin:auto;padding:14px}
     <div class="grid">
       <div class="field">
         <label>Business / Organization Name</label>
-        <input id="business" value="Kundan Lottery (Sample)">
+        <input id="business" value="Kundan Lottery (Official)">
       </div>
       <div class="field">
         <label>Contact / Email</label>
@@ -230,10 +230,10 @@ main{max-width:850px;margin:auto;padding:14px}
 
   <section id="paper">
     <div class="paperhead">
-      <h2 id="docTitle">REGISTRATION CERTIFICATE — SAMPLE</h2>
-      <p id="bizOut">Kundan Lottery (Sample)</p>
+      <h2 id="docTitle">REGISTRATION CERTIFICATE — OFFICIAL</h2>
+      <p id="bizOut">Kundan Lottery (Official)</p>
       <p id="contactOut"></p>
-      <p><b>SAMPLE / DEMO — NOT AN OFFICIAL DOCUMENT</b></p>
+      <p><b>OFFICIAL DOCUMENT</b></p>
     </div>
     <div class="meta">
       <span id="issueDateOut">Issue Date: —</span>
@@ -259,19 +259,19 @@ main{max-width:850px;margin:auto;padding:14px}
       <div class="sign-row">
         <div class="sign-box">
           <div class="sig-script">Kundan</div>
-          <div class="sig-label">Authorized Signatory (Sample)</div>
+          <div class="sig-label">Authorized Signatory (Official)</div>
         </div>
       </div>
     </div>
-    <div class="foot">Sample record only. Not a government certificate, tax invoice, or official lottery authority document.</div>
+    <div class="foot">Official registration record generated from Document Studio.</div>
   </section>
 
   <section id="letterPrintView" aria-hidden="true">
-    <div class="watermark">SAMPLE</div>
+    <div class="watermark">OFFICIAL</div>
     <div class="header">
       <h2>LOTTERY REGISTRATION</h2>
-      <p>Registration Letter – Demonstration Template</p>
-      <div class="demo-label">SAMPLE – NOT AN OFFICIAL DOCUMENT</div>
+      <p>Registration Letter – Official Document</p>
+      <div class="official-label">OFFICIAL REGISTRATION LETTER</div>
     </div>
     <div class="address">
       <div id="lv_addr"></div>
@@ -284,17 +284,17 @@ main{max-width:850px;margin:auto;padding:14px}
     </div>
     <div class="description">
       <p><b>Respected Sir/Madam:</b></p>
-      This is a sample lottery registration letter created for demonstration purposes only.
-      <p>This document does not confirm any lottery win, payment requirement, prize claim or government registration.</p>
+      This is an official lottery registration letter generated with the provided registration details.
+      <p>Please verify all ticket, account, and reference details before proceeding.</p>
     </div>
     <div class="account" id="lv_account"></div>
-    <div class="stamp">SAMPLE<br>DEMO</div>
+    <div class="stamp">OFFICIAL<br>SEAL</div>
     <div class="refund" id="lv_notes"></div>
     <div class="note">
       <b>Note :-</b><br>
-      1. This is not an official lottery document.<br>
-      2. No prize or payment is guaranteed.<br>
-      3. Do not make any payment based on this sample.
+      1. Official registration record.<br>
+      2. Keep this document for reference.<br>
+      3. Verify details with the issuing desk if needed.
     </div>
   </section>
 </main>
@@ -303,15 +303,15 @@ main{max-width:850px;margin:auto;padding:14px}
 const $ = id => document.getElementById(id);
 let type = 'reg';
 const titles = {
-  reg: 'REGISTRATION CERTIFICATE — SAMPLE',
-  gst: 'GST CHARGE SUMMARY — SAMPLE',
-  noc: 'NOC LETTER — SAMPLE',
-  tds: 'TDS CHARGE SUMMARY — SAMPLE',
-  rbi: 'RBI CLEARANCE NOTE — SAMPLE',
-  receipt: 'PAYMENT RECEIPT',
-  invoice: 'BUSINESS INVOICE — SAMPLE',
-  estimate: 'SERVICE ESTIMATE',
-  ack: 'APPLICATION ACKNOWLEDGMENT'
+  reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
+  gst: 'GST CHARGE SUMMARY — OFFICIAL',
+  noc: 'NOC LETTER — OFFICIAL',
+  tds: 'TDS CHARGE SUMMARY — OFFICIAL',
+  rbi: 'RBI CLEARANCE NOTE — OFFICIAL',
+  receipt: 'PAYMENT RECEIPT — OFFICIAL',
+  invoice: 'BUSINESS INVOICE — OFFICIAL',
+  estimate: 'SERVICE ESTIMATE — OFFICIAL',
+  ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
 };
 
 document.querySelectorAll('#tabs button').forEach(b => {
@@ -342,13 +342,13 @@ function update() {
 }
 
 function syncLetterPrintView() {
-  const biz = $('business').value || 'Sample Office Address';
-  const contact = $('contact').value || 'demo@example.com / 0000000000';
-  const customer = $('customer').value || 'SAMPLE USER';
-  const docNo = $('number').value || 'DEMO123456';
+  const biz = $('business').value || 'Official Office Address';
+  const contact = $('contact').value || 'official@example.com / 0000000000';
+  const customer = $('customer').value || 'OFFICIAL RECIPIENT';
+  const docNo = $('number').value || 'KL-001';
   const dateVal = $('issueDate').value || '—';
-  const desc = $('description').value || 'Demonstration entry';
-  const notes = $('notes').value || 'Sample Registration Details – For Display Only';
+  const desc = $('description').value || 'Official registration entry';
+  const notes = $('notes').value || 'Official Registration Details';
   const amt = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
   $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
@@ -361,16 +361,16 @@ function syncLetterPrintView() {
   `;
   $('lv_right').innerHTML = `
     <b>Customer Name:</b> ${customer}<br>
-    <b>Account No:</b> ${$('accountNumber').value || 'XXXX00001234'}<br>
-    <b>IFSC Code:</b> ${$('ifscCode').value || 'DEMO0000001'}<br>
+    <b>Account No:</b> ${$('accountNumber').value || '—'}<br>
+    <b>IFSC Code:</b> ${$('ifscCode').value || '—'}<br>
     <b>Date:</b> ${dateVal}
   `;
   $('lv_account').innerHTML = `
     <b>Account Details:</b><br>
-    Name: ${$('accountHolder').value || 'DEMO ACCOUNT'}<br>
+    Name: ${$('accountHolder').value || '—'}<br>
     Bank: ${$('bankName').value || '—'}<br>
-    A/C No: ${$('accountNumber').value || 'XXXX00000000'}<br>
-    IFSC Code: ${$('ifscCode').value || 'DEMO0000000'}
+    A/C No: ${$('accountNumber').value || '—'}<br>
+    IFSC Code: ${$('ifscCode').value || '—'}
   `;
   $('lv_notes').textContent = notes;
 }
