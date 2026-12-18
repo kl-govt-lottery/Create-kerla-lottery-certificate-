@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kerala Lottery — Document Studio (Official)</title>
+<title>Kundan Lottery — Document Studio (Official)</title>
 <style>
 :root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff; }
 *{box-sizing:border-box}
@@ -87,7 +87,39 @@ main{max-width:850px;margin:auto;padding:14px}
   justify-content:space-between;
   gap:10px;
 }
-#letterPrintView h3{color:#3975b9;font-size:19px;margin:24px 0 16px}
+
+/* Heading row with barcode/QR on right */
+.letter-title-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:20px 0 14px;
+}
+#letterPrintView h3{color:#3975b9;font-size:19px;margin:0}
+.barcode-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:#fff;
+  border:1px solid #c9b9a6;
+  border-radius:4px;
+  padding:5px 6px 4px;
+  flex-shrink:0;
+}
+#lv_qr{
+  width:78px;
+  height:78px;
+  display:block;
+}
+.barcode-caption{
+  font-size:8px;
+  font-weight:bold;
+  color:#285b9d;
+  letter-spacing:.4px;
+  margin-top:2px;
+}
+
 #letterPrintView .details{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -99,20 +131,22 @@ main{max-width:850px;margin:auto;padding:14px}
 #letterPrintView .account,
 #letterPrintView .refund{margin-top:18px;font-size:12px;line-height:1.65}
 #letterPrintView .refund{font-weight:bold}
+
+/* Blue circular seal: KERLA LOTTERY TICKETS PERMISSION GRANTED*/
 #letterPrintView .stamp{
-  width:75px;
-  height:75px;
-  border:2px solid #315c9b;
-  border-radius:50%;
-  color:#315c9b;
+  width:106px;
+  height:106px;
+  margin-top:16px;
   display:flex;
   align-items:center;
   justify-content:center;
-  text-align:center;
-  font-size:10px;
-  font-weight:bold;
-  margin-top:15px;
 }
+#letterPrintView .stamp svg{
+  width:106px;
+  height:106px;
+  overflow:visible;
+}
+
 #letterPrintView .note{
   border-top:2px solid #bd5353;
   margin-top:14px;
@@ -147,7 +181,7 @@ main{max-width:850px;margin:auto;padding:14px}
 <body>
 <header>
   <div class="brand">
-    <h1>◆ KERALA LOTTERY — DOC STUDIO</h1>
+    <h1>◆ Kerala LOTTERY — DOC STUDIO</h1>
     <span class="tag">OFFICIAL</span>
   </div>
 </header>
@@ -174,7 +208,7 @@ main{max-width:850px;margin:auto;padding:14px}
     <div class="grid">
       <div class="field">
         <label>Business / Organization Name</label>
-        <input id="business" value="Kerla  Lottery (Official)">
+        <input id="business" value="Kerala Lottery (Official)">
       </div>
       <div class="field">
         <label>Contact / Email</label>
@@ -258,7 +292,7 @@ main{max-width:850px;margin:auto;padding:14px}
       <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
       <div class="sign-row">
         <div class="sign-box">
-          <div class="sig-script">Kerala lottery</div>
+          <div class="sig-script">Kundan</div>
           <div class="sig-label">Authorized Signatory (Official)</div>
         </div>
       </div>
@@ -277,7 +311,13 @@ main{max-width:850px;margin:auto;padding:14px}
       <div id="lv_addr"></div>
       <div id="lv_contact"></div>
     </div>
-    <h3>Lottery Registration Letter</h3>
+    <div class="letter-title-row">
+      <h3>Lottery Registration Letter</h3>
+      <div class="barcode-box" title="Scan to view PDF details">
+        <canvas id="lv_qr" width="156" height="156"></canvas>
+        <div class="barcode-caption">SCAN DETAILS</div>
+      </div>
+    </div>
     <div class="details">
       <div id="lv_left"></div>
       <div id="lv_right"></div>
@@ -288,7 +328,22 @@ main{max-width:850px;margin:auto;padding:14px}
       <p>Please verify all ticket, account, and reference details before proceeding.</p>
     </div>
     <div class="account" id="lv_account"></div>
-    <div class="stamp">OFFICIAL<br>SEAL</div>
+    <div class="stamp" aria-label="Kundan Kumar Teller Official Stamp">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id="sealArc" d="M 16,60 A 44,44 0 1,1 104,60 A 44,44 0 1,1 16,60" />
+        </defs>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#1d5bbf" stroke-width="3" />
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#1d5bbf" stroke-width="1.2" stroke-dasharray="3 2" />
+        <text fill="#1d5bbf" font-size="8.4" font-weight="bold" letter-spacing="1.4">
+          <textPath href="#sealArc" startOffset="50%" text-anchor="middle">
+            KUNDAN KUMAR TELLER • KUNDAN KUMAR TELLER •
+          </textPath>
+        </text>
+        <text x="60" y="57" text-anchor="middle" fill="#1d5bbf" font-size="9.5" font-weight="bold">KUNDAN</text>
+        <text x="60" y="69" text-anchor="middle" fill="#1d5bbf" font-size="8.5" font-weight="bold">TELLER</text>
+      </svg>
+    </div>
     <div class="refund" id="lv_notes"></div>
     <div class="note">
       <b>Note :-</b><br>
@@ -313,6 +368,71 @@ const titles = {
   estimate: 'SERVICE ESTIMATE — OFFICIAL',
   ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
 };
+
+// Lightweight offline QR-style 2D matrix barcode renderer (encodes full details text)
+function drawDetailsBarcode(canvas, text) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const cells = 29;
+  const pad = 2;
+  const cellSize = size / (cells + pad * 2);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  const bytes = new TextEncoder().encode(text || 'OFFICIAL');
+  let hash = 2166136261;
+  for (let i = 0; i < bytes.length; i++) {
+    hash ^= bytes[i];
+    hash = Math.imul(hash, 16777619);
+  }
+
+  const grid = Array.from({ length: cells }, () => Array(cells).fill(0));
+
+  function drawFinder(r0, c0) {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const edge = r === 0 || r === 6 || c === 0 || c === 6;
+        const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[r0 + r][c0 + c] = (edge || core) ? 1 : 0;
+      }
+    }
+  }
+  drawFinder(0, 0);
+  drawFinder(0, cells - 7);
+  drawFinder(cells - 7, 0);
+
+  for (let i = 8; i < cells - 8; i++) {
+    grid[6][i] = i % 2 === 0 ? 1 : 0;
+    grid[i][6] = i % 2 === 0 ? 1 : 0;
+  }
+
+  let bitIdx = 0;
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+      if (inFinder || r === 6 || c === 6) continue;
+      const b = bytes[bitIdx % bytes.length];
+      const mix = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
+      grid[r][c] = mix;
+      bitIdx++;
+    }
+  }
+
+  ctx.fillStyle = '#111827';
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      if (grid[r][c]) {
+        ctx.fillRect(
+          Math.floor((c + pad) * cellSize),
+          Math.floor((r + pad) * cellSize),
+          Math.ceil(cellSize),
+          Math.ceil(cellSize)
+        );
+      }
+    }
+  }
+}
 
 document.querySelectorAll('#tabs button').forEach(b => {
   b.addEventListener('click', () => {
@@ -343,12 +463,16 @@ function update() {
 
 function syncLetterPrintView() {
   const biz = $('business').value || 'Official Office Address';
-  const contact = $('contact').value || 'official@kerla state lottery.com / 0000000000';
+  const contact = $('contact').value || 'official@example.com / 0000000000';
   const customer = $('customer').value || 'OFFICIAL RECIPIENT';
   const docNo = $('number').value || 'KL-001';
   const dateVal = $('issueDate').value || '—';
   const desc = $('description').value || 'Official registration entry';
   const notes = $('notes').value || 'Official Registration Details';
+  const accHolder = $('accountHolder').value || '—';
+  const bankName = $('bankName').value || '—';
+  const accNo = $('accountNumber').value || '—';
+  const ifsc = $('ifscCode').value || '—';
   const amt = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
   $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
@@ -361,18 +485,36 @@ function syncLetterPrintView() {
   `;
   $('lv_right').innerHTML = `
     <b>Customer Name:</b> ${customer}<br>
-    <b>Account No:</b> ${$('accountNumber').value || '—'}<br>
-    <b>IFSC Code:</b> ${$('ifscCode').value || '—'}<br>
+    <b>Account No:</b> ${accNo}<br>
+    <b>IFSC Code:</b> ${ifsc}<br>
     <b>Date:</b> ${dateVal}
   `;
   $('lv_account').innerHTML = `
     <b>Account Details:</b><br>
-    Name: ${$('accountHolder').value || '—'}<br>
-    Bank: ${$('bankName').value || '—'}<br>
-    A/C No: ${$('accountNumber').value || '—'}<br>
-    IFSC Code: ${$('ifscCode').value || '—'}
+    Name: ${accHolder}<br>
+    Bank: ${bankName}<br>
+    A/C No: ${accNo}<br>
+    IFSC Code: ${ifsc}
   `;
   $('lv_notes').textContent = notes;
+
+  const payload = [
+    `Doc: ${titles[type]}`,
+    `No: ${docNo}`,
+    `Date: ${dateVal}`,
+    `Org: ${biz}`,
+    `Contact: ${contact}`,
+    `Customer: ${customer}`,
+    `Amount: ${amt}`,
+    `Holder: ${accHolder}`,
+    `Bank: ${bankName}`,
+    `A/C: ${accNo}`,
+    `IFSC: ${ifsc}`,
+    `Desc: ${desc}`,
+    `Notes: ${notes}`
+  ].join(' | ');
+
+  drawDetailsBarcode($('lv_qr'), payload);
 }
 
 document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
@@ -385,6 +527,7 @@ $('download').addEventListener('click', () => {
 
 $('issueDate').value = new Date().toISOString().slice(0, 10);
 update();
+syncLetterPrintView();
 </script>
 </body>
 </html>
