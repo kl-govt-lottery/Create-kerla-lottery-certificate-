@@ -1,537 +1,524 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kundan Lottery — Document Studio (Official)</title>
-<style>
-:root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff; }
-*{box-sizing:border-box}
-body{margin:0; background:radial-gradient(circle at top,#2b1c4a,#120d1d 65%); color:var(--white); font:15px Arial,sans-serif; }
-header{padding:18px 16px; background:#0e0917; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
-.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand h1{font-size:19px;color:var(--gold);margin:0}
-.tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
-main{max-width:850px;margin:auto;padding:14px}
-.notice{background:#1e1633; border:1px solid #594487; border-radius:12px; padding:12px; color:#dfd8f0; font-size:13px; line-height:1.5; margin-bottom:14px; }
-.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
-.tabs button{white-space:nowrap; background:#1f1733; border:1px solid var(--line); color:#e8e2f5; padding:10px; border-radius:8px; cursor:pointer; }
-.tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
-.card{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px; margin:12px 0; }
-.card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.field label{display:block;font-size:12px;color:#d6cde8;margin:0 0 6px}
-.field input,.field textarea,.field select{width:100%; background:#110b1d; border:1px solid #554280; color:white; border-radius:8px; padding:12px; font-size:14px; outline:none; }
-.field textarea{min-height:75px;resize:vertical}
-.full{grid-column:1/-1}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
-.primary{background:var(--gold);color:#16170e}
-.secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
-#paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28); }
-#paper:after{content:"OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none; }
-.paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
-.paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
-.paperhead p{margin:3px;font-size:12px}
-.meta{display:flex; justify-content:space-between; gap:10px; margin:16px 0; font-size:13px; background:#f4effc; padding:10px 12px; border-radius:6px; border:1px solid #d7cceb; }
-.paperbody h3{color:#35215c;margin:14px 0 6px}
-.paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
-.paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
-.paperbody th{background:#ebe4f7}
-.bank-box{background:#f4effc; border:1px solid #d2c6e8; border-radius:6px; padding:12px 14px; margin:14px 0; font-size:13px; line-height:1.6; }
-.sign-row{display:flex;justify-content:flex-end;margin-top:26px}
-.sign-box{text-align:center;min-width:200px;padding-top:6px}
-.sig-script{font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive; font-size:30px; color:#35215c; line-height:1.1; border-bottom:1px solid #555; padding:0 14px 4px; }
-.sig-label{font-size:11px;color:#555;margin-top:5px}
-.small{font-size:12px;color:#c6bddb}
-.foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kundan Lottery — Document Studio (Official)</title>
+  <style>
+    :root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff;}
+    *{box-sizing:border-box}
+    body{margin:0; background:radial-gradient(circle at top,#2b1c4a,#120d1d 65%); color:var(--white); font:15px Arial,sans-serif;}
+    header{padding:18px 16px; background:#0e0917; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2;}
+    .brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .brand h1{font-size:19px;color:var(--gold);margin:0}
+    .tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
+    main{max-width:850px;margin:auto;padding:14px}
+    .notice{background:#1e1633; border:1px solid #594487; border-radius:12px; padding:12px; color:#dfd8f0; font-size:13px; line-height:1.5; margin-bottom:14px;}
+    .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
+    .tabs button{white-space:nowrap; background:#1f1733; border:1px solid var(--line); color:#e8e2f5; padding:10px; border-radius:8px; cursor:pointer;}
+    .tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
+    .card{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px; margin:12px 0;}
+    .card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .field label{display:block;font-size:12px;color:#d6cde8;margin:0 0 6px}
+    .field input,.field textarea,.field select{width:100%; background:#110b1d; border:1px solid #554280; color:white; border-radius:8px; padding:12px; font-size:14px; outline:none;}
+    .field textarea{min-height:75px;resize:vertical}
+    .full{grid-column:1/-1}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
+    .primary{background:var(--gold);color:#16170e}
+    .secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
+    #paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28);}
+    #paper:after{content:"OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none;}
+    .paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
+    .paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
+    .paperhead p{margin:3px;font-size:12px}
+    .meta{display:flex; justify-content:space-between; gap:10px; margin:16px 0; font-size:13px; background:#f4effc; padding:10px 12px; border-radius:6px; border:1px solid #d7cceb;}
+    .paperbody h3{color:#35215c;margin:14px 0 6px}
+    .paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
+    .paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
+    .paperbody th{background:#ebe4f7}
+    .bank-box{background:#f4effc; border:1px solid #d2c6e8; border-radius:6px; padding:12px 14px; margin:14px 0; font-size:13px; line-height:1.6;}
+    .sign-row{display:flex;justify-content:flex-end;margin-top:26px}
+    .sign-box{text-align:center;min-width:200px;padding-top:6px}
+    .sig-script{font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive; font-size:30px; color:#35215c; line-height:1.1; border-bottom:1px solid #555; padding:0 14px 4px;}
+    .sig-label{font-size:11px;color:#555;margin-top:5px}
+    .small{font-size:12px;color:#c6bddb}
+    .foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
 
-/* Hidden on screen; shown only during print/PDF export */
-#letterPrintView{
-  display:none;
-  width:100%;
-  max-width:800px;
-  min-height:270mm;
-  margin:0 auto;
-  padding:22px;
-  background:#fff5e9;
-  color:#292929;
-  border:2px solid #d94b4b;
-  position:relative;
-  overflow:hidden;
-  font-family:Arial,sans-serif;
-}
-#letterPrintView .watermark{
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%) rotate(-35deg);
-  font-size:75px;
-  font-weight:bold;
-  color:rgba(80,80,80,0.09);
-  white-space:nowrap;
-  pointer-events:none;
-}
-#letterPrintView .header{text-align:center;padding:5px}
-#letterPrintView .header h2{color:#285b9d;font-size:23px;margin:8px 0 3px}
-#letterPrintView .header p{font-size:12px;margin:0}
-.official-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
-#letterPrintView .address{
-  border:1px solid #ddd3c6;
-  background:rgba(255,255,255,0.45);
-  padding:10px;
-  margin-top:15px;
-  font-size:11px;
-  line-height:1.6;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-}
+    /* Hidden on screen; shown only during print/PDF export */
+    #letterPrintView{display:none; width:100%; max-width:800px; min-height:270mm; margin:0 auto; padding:22px; background:#fff5e9; color:#292929; border:2px solid #d94b4b; position:relative; overflow:hidden; font-family:Arial,sans-serif;}
+    #letterPrintView .watermark{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-35deg); font-size:75px; font-weight:bold; color:rgba(80,80,80,0.09); white-space:nowrap; pointer-events:none;}
+    #letterPrintView .header{text-align:center;padding:5px}
+    #letterPrintView .header h2{color:#285b9d;font-size:23px;margin:8px 0 3px}
+    #letterPrintView .header p{font-size:12px;margin:0}
+    .official-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
+    #letterPrintView .address{border:1px solid #ddd3c6; background:rgba(255,255,255,0.45); padding:10px; margin-top:15px; font-size:11px; line-height:1.6; display:flex; justify-content:space-between; gap:10px;}
+    .letter-title-row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:20px 0 14px;}
+    #letterPrintView h3{color:#3975b9;font-size:19px;margin:0}
+    .barcode-box{display:flex; flex-direction:column; align-items:center; background:#fff; border:1px solid #c9b9a6; border-radius:4px; padding:5px 6px 4px; flex-shrink:0;}
+    #lv_qr{width:78px; height:78px; display:block;}
+    .barcode-caption{font-size:8px; font-weight:bold; color:#285b9d; letter-spacing:.4px; margin-top:2px;}
+    #letterPrintView .details{display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:12px; line-height:2;}
+    #letterPrintView .description, #letterPrintView .account, #letterPrintView .refund{margin-top:18px;font-size:12px;line-height:1.65}
+    #letterPrintView .refund{font-weight:bold}
+    #letterPrintView .stamp{width:106px; height:106px; margin-top:16px; display:flex; align-items:center; justify-content:center;}
+    #letterPrintView .stamp svg{width:106px; height:106px; overflow:visible;}
+    #letterPrintView .note{border-top:2px solid #bd5353; margin-top:14px; padding-top:8px; color:#b74444; font-size:11px; line-height:1.8;}
 
-/* Heading row with barcode/QR on right */
-.letter-title-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  margin:20px 0 14px;
-}
-#letterPrintView h3{color:#3975b9;font-size:19px;margin:0}
-.barcode-box{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  background:#fff;
-  border:1px solid #c9b9a6;
-  border-radius:4px;
-  padding:5px 6px 4px;
-  flex-shrink:0;
-}
-#lv_qr{
-  width:78px;
-  height:78px;
-  display:block;
-}
-.barcode-caption{
-  font-size:8px;
-  font-weight:bold;
-  color:#285b9d;
-  letter-spacing:.4px;
-  margin-top:2px;
-}
+    /* GST Certificate Print View */
+    #gstCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border:3px solid #285b9d; border-radius:6px; font-family:Arial,sans-serif;}
+    #gstCertPrintView .cert-head{text-align:center; border-bottom:2px solid #285b9d; padding-bottom:12px; margin-bottom:18px;}
+    #gstCertPrintView .cert-head h2{margin:0 0 4px; color:#285b9d; font-size:24px;}
+    #gstCertPrintView .cert-head p{margin:0; font-size:12px; color:#444;}
+    #gstCertPrintView .cert-meta{display:flex; justify-content:space-between; gap:12px; background:#eef4fc; padding:10px 14px; border:1px solid #bfd3ee; border-radius:5px; font-size:13px; margin-bottom:16px;}
+    #gstCertPrintView .gst-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
+    #gstCertPrintView .gst-table th, #gstCertPrintView .gst-table td{border:1px solid #285b9d; padding:10px 12px; text-align:left;}
+    #gstCertPrintView .gst-table th{background:#eef4fc; width:45%;}
+    #gstCertPrintView .cert-bank{background:#f7f9fc; border:1px solid #cfd9e8; padding:14px; border-radius:6px; font-size:13px; line-height:1.8;}
+    #gstCertPrintView .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
 
-#letterPrintView .details{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:20px;
-  font-size:12px;
-  line-height:2;
-}
-#letterPrintView .description,
-#letterPrintView .account,
-#letterPrintView .refund{margin-top:18px;font-size:12px;line-height:1.65}
-#letterPrintView .refund{font-weight:bold}
-
-/* Blue circular seal: KERLA LOTTERY TICKETS PERMISSION GRANTED*/
-#letterPrintView .stamp{
-  width:106px;
-  height:106px;
-  margin-top:16px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-#letterPrintView .stamp svg{
-  width:106px;
-  height:106px;
-  overflow:visible;
-}
-
-#letterPrintView .note{
-  border-top:2px solid #bd5353;
-  margin-top:14px;
-  padding-top:8px;
-  color:#b74444;
-  font-size:11px;
-  line-height:1.8;
-}
-
-@media(max-width:560px){
-  .grid{grid-template-columns:1fr}
-  .full{grid-column:auto}
-  #paper{padding:18px}
-  .meta{flex-direction:column}
-}
-
-@media print{
-  body{background:#fff;margin:0;padding:0}
-  .no-print,header,main>.notice,main>.card,.tabs,#paper{display:none!important}
-  main{padding:0;max-width:none}
-  #letterPrintView{
-    display:block!important;
-    background:#fff5e9!important;
-    border:2px solid #d94b4b!important;
-    print-color-adjust:exact;
-    -webkit-print-color-adjust:exact;
-  }
-  @page{size:A4;margin:8mm}
-}
-</style>
+    @media(max-width:560px){
+      .grid{grid-template-columns:1fr}
+      .full{grid-column:auto}
+      #paper{padding:18px}
+      .meta, #gstCertPrintView .cert-meta{flex-direction:column}
+    }
+    @media print{
+      body{background:#fff;margin:0;padding:0}
+      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView{display:none!important}
+      main{padding:0;max-width:none}
+      body:not(.print-gst) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      @page{size:A4;margin:8mm}
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <h1>◆ Kerala LOTTERY — DOC STUDIO</h1>
-    <span class="tag">OFFICIAL</span>
-  </div>
-</header>
-<main>
-  <div class="notice">
-    Official document generator for Kerala Lottery records. An OFFICIAL watermark remains on exported PDFs.
-  </div>
-  <div class="card no-print">
-    <h2>1. Select Document Type</h2>
-    <div class="tabs" id="tabs">
-      <button class="active" data-type="reg">Registration Certificate (Official)</button>
-      <button data-type="gst">GST Charge Summary (Official)</button>
-      <button data-type="noc">NOC Letter (Official)</button>
-      <button data-type="tds">TDS Charge Summary (Official)</button>
-      <button data-type="rbi">RBI Clearance Note (Official)</button>
-      <button data-type="receipt">Payment Receipt</button>
-      <button data-type="invoice">Business Invoice</button>
-      <button data-type="estimate">Service Estimate</button>
-      <button data-type="ack">Application Acknowledgment</button>
+  <header>
+    <div class="brand">
+      <h1>◆ Kerala LOTTERY — DOC STUDIO</h1>
+      <span class="tag">OFFICIAL</span>
     </div>
-  </div>
-  <div class="card no-print">
-    <h2>2. Enter Details</h2>
-    <div class="grid">
-      <div class="field">
-        <label>Business / Organization Name</label>
-        <input id="business" value="Kerala Lottery (Official)">
-      </div>
-      <div class="field">
-        <label>Contact / Email</label>
-        <input id="contact" placeholder="Phone number or email">
-      </div>
-      <div class="field">
-    <label>registration fee/ registration fees</label> 
-        <input id="registration fees" placeholder="registration fees"> 
-      </div> 
-      <div class="field">
-        <label>Customer / Recipient Name</label>
-        <input id="customer" placeholder="Customer name">
-      </div>
-      <div class="field">
-        <label>Document Number</label>
-        <input id="number" placeholder="e.g. KL-001">
-      </div>
-      <div class="field">
-        <label>Issue Date</label>
-        <input id="issueDate" type="date">
-      </div>
-      <div class="field">
-        <label>Amount (₹)</label>
-        <input id="amount" type="number" min="0" step=".01" placeholder="0.00">
-      </div>
-      <div class="field">
-        <label>Account Holder Name</label>
-        <input id="accountHolder" placeholder="Enter account holder name">
-      </div>
-      <div class="field">
-        <label>Bank Name</label>
-        <input id="bankName" placeholder="e.g. State Bank of India">
-      </div>
-      <div class="field">
-        <label>Account Number</label>
-        <input id="accountNumber" placeholder="Enter account number">
-      </div>
-      <div class="field">
-        <label>IFSC Code</label>
-        <input id="ifscCode" placeholder="e.g. SBIN0000123">
-      </div>
-      <div class="field full">
-        <label>Service / Description</label>
-        <textarea id="description" placeholder="Details of entry or record"></textarea>
-      </div>
-      <div class="field full">
-        <label>Additional Notes</label>
-        <textarea id="notes" placeholder="Optional notes"></textarea>
-      </div>
-    </div>
-    <div class="actions" style="margin-top:14px">
-      <button type="button" class="primary" id="preview">Update Preview</button>
-      <button type="button" class="secondary" id="download">Download / Save PDF</button>
-    </div>
-    <p class="small">A print window will open for PDF export. Choose “Save as PDF” there.</p>
-  </div>
+  </header>
 
-  <section id="paper">
-    <div class="paperhead">
-      <h2 id="docTitle">REGISTRATION CERTIFICATE — OFFICIAL</h2>
-      <p id="bizOut">Kerala Lottery (Official)</p>
-      <p id="contactOut"></p>
-      <p><b>OFFICIAL DOCUMENT</b></p>
+  <main>
+    <div class="notice">
+      Official document generator for Kerala Lottery records. An OFFICIAL watermark remains on exported PDFs.
     </div>
-    <div class="meta">
-      <span id="issueDateOut">Issue Date: —</span>
-      <span id="numOut">Document No.: —</span>
-    </div>
-    <div class="paperbody">
-      <p><b>Prepared for:</b> <span id="customerOut">—</span></p>
-      <h3>Details</h3>
-      <p id="descOut">—</p>
-      <table>
-        <tr><th>Description</th><th>Amount</th></tr>
-        <tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr>
-        <tr><th>Total</th><th id="totalOut">₹0.00</th></tr>
-      </table>
-      <div class="bank-box">
-        <b>Bank Details:</b><br>
-        Account Holder Name: <span id="accountHolderOut">—</span><br>
-        Bank Name: <span id="bankNameOut">—</span><br>
-        Account Number: <span id="accountNumberOut">—</span><br>
-        IFSC Code: <span id="ifscCodeOut">—</span>
+
+    <div class="card no-print">
+      <h2>1. Select Document Type</h2>
+      <div class="tabs" id="tabs">
+        <button class="active" data-type="reg">Registration Certificate (Official)</button>
+        <button data-type="gst">GST Sale</button>
+        <button data-type="noc">NOC Letter (Official)</button>
+        <button data-type="tds">TDS Charge Summary (Official)</button>
+        <button data-type="rbi">RBI Clearance Note (Official)</button>
+        <button data-type="receipt">Payment Receipt</button>
+        <button data-type="invoice">Business Invoice</button>
+        <button data-type="estimate">Service Estimate</button>
+        <button data-type="ack">Application Acknowledgment</button>
       </div>
-      <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
-      <div class="sign-row">
-        <div class="sign-box">
-          <div class="sig-script">Kundan</div>
-          <div class="sig-label">Authorized Signatory (Official)</div>
+    </div>
+
+    <div class="card no-print">
+      <h2>2. Enter Details</h2>
+
+      <!-- Default form fields -->
+      <div class="grid" id="defaultFields">
+        <div class="field">
+          <label>Business / Organization Name</label>
+          <input id="business" value="Kerala Lottery (Official)">
+        </div>
+        <div class="field">
+          <label>Contact / Email</label>
+          <input id="contact" placeholder="Phone number or email">
+        </div>
+        <div class="field">
+          <label>registration fee/ registration fees</label>
+          <input id="registration fees" placeholder="registration fees">
+        </div>
+        <div class="field">
+          <label>Customer / Recipient Name</label>
+          <input id="customer" placeholder="Customer name">
+        </div>
+        <div class="field">
+          <label>Document Number</label>
+          <input id="number" placeholder="e.g. KL-001">
+        </div>
+        <div class="field">
+          <label>Issue Date</label>
+          <input id="issueDate" type="date">
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="amount" type="number" min="0" step=".01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Account Holder Name</label>
+          <input id="accountHolder" placeholder="Enter account holder name">
+        </div>
+        <div class="field">
+          <label>Bank Name</label>
+          <input id="bankName" placeholder="e.g. State Bank of India">
+        </div>
+        <div class="field">
+          <label>Account Number</label>
+          <input id="accountNumber" placeholder="Enter account number">
+        </div>
+        <div class="field">
+          <label>IFSC Code</label>
+          <input id="ifscCode" placeholder="e.g. SBIN0000123">
+        </div>
+        <div class="field full">
+          <label>Service / Description</label>
+          <textarea id="description" placeholder="Details of entry or record"></textarea>
+        </div>
+        <div class="field full">
+          <label>Additional Notes</label>
+          <textarea id="notes" placeholder="Optional notes"></textarea>
         </div>
       </div>
-    </div>
-    <div class="foot">Official registration record generated from Document Studio.</div>
-  </section>
 
-  <section id="letterPrintView" aria-hidden="true">
-    <div class="watermark">OFFICIAL</div>
-    <div class="header">
-      <h2>LOTTERY REGISTRATION</h2>
-      <p>Registration Letter – Official Document</p>
-      <div class="official-label">OFFICIAL REGISTRATION LETTER</div>
-    </div>
-    <div class="address">
-      <div id="lv_addr"></div>
-      <div id="lv_contact"></div>
-    </div>
-    <div class="letter-title-row">
-      <h3>Lottery Registration Letter</h3>
-      <div class="barcode-box" title="Scan to view PDF details">
-        <canvas id="lv_qr" width="156" height="156"></canvas>
-        <div class="barcode-caption">SCAN DETAILS</div>
+      <!-- Compact GST Sale fields -->
+      <div class="grid" id="gstSaleFields" style="display:none">
+        <div class="field">
+          <label>Name</label>
+          <input id="gstCustomer" placeholder="Enter name">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input id="gstDate" type="date">
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="gstAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>GST Rate / Charge (%)</label>
+          <input id="gstRate" type="number" min="0" max="100" step="0.01" value="18" placeholder="e.g. 18">
+        </div>
+        <div class="field">
+          <label>Account Holder Name</label>
+          <input id="gstHolder" placeholder="Account holder name">
+        </div>
+        <div class="field">
+          <label>Bank Name</label>
+          <input id="gstBank" placeholder="Bank name">
+        </div>
+        <div class="field">
+          <label>Account Number</label>
+          <input id="gstAccNo" placeholder="Account number">
+        </div>
+        <div class="field full">
+          <label>IFSC Code</label>
+          <input id="gstIfsc" placeholder="IFSC code">
+        </div>
       </div>
+
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="primary" id="preview">Update Preview</button>
+        <button type="button" class="secondary" id="download">Download / Save PDF</button>
+      </div>
+      <p class="small">A print window will open for PDF export. Choose “Save as PDF” there.</p>
     </div>
-    <div class="details">
-      <div id="lv_left"></div>
-      <div id="lv_right"></div>
-    </div>
-    <div class="description">
-      <p><b>Respected Sir/Madam:</b></p>
-      > There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount..
-      <p>Please verify all ticket, account, and reference details before proceeding.</p>
-    </div>
-    <div class="account" id="lv_account"></div>
-    <div class="stamp" aria-label="Kerala State lottery permission granted">
-      <svg viewBox="0 0 120 120">
-        <defs>
-          <path id="sealArc" d="M 16,60 A 44,44 0 1,1 104,60 A 44,44 0 1,1 16,60" />
-        </defs>
-        <circle cx="60" cy="60" r="54" fill="none" stroke="#1d5bbf" stroke-width="3" />
-        <circle cx="60" cy="60" r="48" fill="none" stroke="#1d5bbf" stroke-width="1.2" stroke-dasharray="3 2" />
-        <text fill="#1d5bbf" font-size="8.4" font-weight="bold" letter-spacing="1.4">
-          <textPath href="#sealArc" startOffset="50%" text-anchor="middle">
-            Kerala state lottery• Kerala state lottery•
-          </textPath>
-        </text>
-        <text x="60" y="57" text-anchor="middle" fill="#1d5bbf" font-size="9.5" font-weight="bold">Kerala</text>
-        <text x="60" y="69" text-anchor="middle" fill="#1d5bbf" font-size="8.5" font-weight="bold">Lottery</text>
-      </svg>
-    </div>
-    <div class="refund" id="lv_notes"></div>
-    <div class="note">
-      <b>Note :-</b><br>
-      1. Official registration record.<br>
-      2. Keep this document for reference.<br>
-      3. Verify details with the issuing desk if needed.
-    </div>
-  </section>
-</main>
 
-<script>
-const $ = id => document.getElementById(id);
-let type = 'reg';
-const titles = {
-  reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
-  gst: 'GST CHARGE SUMMARY — OFFICIAL',
-  noc: 'NOC LETTER — OFFICIAL',
-  tds: 'TDS CHARGE SUMMARY — OFFICIAL',
-  rbi: 'RBI CLEARANCE NOTE — OFFICIAL',
-  receipt: 'PAYMENT RECEIPT — OFFICIAL',
-  invoice: 'BUSINESS INVOICE — OFFICIAL',
-  estimate: 'SERVICE ESTIMATE — OFFICIAL',
-  ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
-};
+    <section id="paper">
+      <div class="paperhead">
+        <h2 id="docTitle">REGISTRATION CERTIFICATE — OFFICIAL</h2>
+        <p id="bizOut">Kerala Lottery (Official)</p>
+        <p id="contactOut"></p>
+        <p><b>OFFICIAL DOCUMENT</b></p>
+      </div>
+      <div class="meta">
+        <span id="issueDateOut">Issue Date: —</span>
+        <span id="numOut">Document No.: —</span>
+      </div>
+      <div class="paperbody">
+        <p><b>Prepared for:</b> <span id="customerOut">—</span></p>
+        <h3>Details</h3>
+        <p id="descOut">—</p>
+        <table>
+          <tr><th>Description</th><th>Amount</th></tr>
+          <tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr>
+          <tr><th>Total</th><th id="totalOut">₹0.00</th></tr>
+        </table>
+        <div class="bank-box">
+          <b>Bank Details:</b><br>
+          Account Holder Name: <span id="accountHolderOut">—</span><br>
+          Bank Name: <span id="bankNameOut">—</span><br>
+          Account Number: <span id="accountNumberOut">—</span><br>
+          IFSC Code: <span id="ifscCodeOut">—</span>
+        </div>
+        <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
+        <div class="sign-row">
+          <div class="sign-box">
+            <div class="sig-script">Kundan</div>
+            <div class="sig-label">Authorized Signatory (Official)</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">Official registration record generated from Document Studio.</div>
+    </section>
 
-// Lightweight offline QR-style 2D matrix barcode renderer (encodes full details text)
-function drawDetailsBarcode(canvas, text) {
-  const ctx = canvas.getContext('2d');
-  const size = canvas.width;
-  const cells = 29;
-  const pad = 2;
-  const cellSize = size / (cells + pad * 2);
+    <section id="letterPrintView" aria-hidden="true">
+      <div class="watermark">OFFICIAL</div>
+      <div class="header">
+        <h2>LOTTERY REGISTRATION</h2>
+        <p>Registration Letter – Official Document</p>
+        <div class="official-label">OFFICIAL REGISTRATION LETTER</div>
+      </div>
+      <div class="address">
+        <div id="lv_addr"></div>
+        <div id="lv_contact"></div>
+      </div>
+      <div class="letter-title-row">
+        <h3>Lottery Registration Letter</h3>
+        <div class="barcode-box" title="Scan to view PDF details">
+          <canvas id="lv_qr" width="156" height="156"></canvas>
+          <div class="barcode-caption">SCAN DETAILS</div>
+        </div>
+      </div>
+      <div class="details">
+        <div id="lv_left"></div>
+        <div id="lv_right"></div>
+      </div>
+      <div class="description">
+        <p><b>Respected Sir/Madam:</b></p>
+        <p>There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount..</p>
+        <p>Please verify all ticket, account, and reference details before proceeding.</p>
+      </div>
+      <div class="account" id="lv_account"></div>
+      <div class="stamp" aria-label="Kerala State lottery permission granted">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <path id="sealArc" d="M 16,60 A 44,44 0 1,1 104,60 A 44,44 0 1,1 16,60" />
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#1d5bbf" stroke-width="3" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#1d5bbf" stroke-width="1.2" stroke-dasharray="3 2" />
+          <text fill="#1d5bbf" font-size="8.4" font-weight="bold" letter-spacing="1.4">
+            <textPath href="#sealArc" startOffset="50%" text-anchor="middle"> Kerala state lottery• Kerala state lottery• </textPath>
+          </text>
+          <text x="60" y="57" text-anchor="middle" fill="#1d5bbf" font-size="9.5" font-weight="bold">Kerala</text>
+          <text x="60" y="69" text-anchor="middle" fill="#1d5bbf" font-size="8.5" font-weight="bold">Lottery</text>
+        </svg>
+      </div>
+      <div class="refund" id="lv_notes"></div>
+      <div class="note">
+        <b>Note :-</b><br>
+        1. Official registration record.<br>
+        2. Keep this document for reference.<br>
+        3. Verify details with the issuing desk if needed.
+      </div>
+    </section>
 
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, size, size);
+    <section id="gstCertPrintView" aria-hidden="true">
+      <div class="cert-head">
+        <h2>GST SALE CERTIFICATE</h2>
+        <p>Official GST Sale Record — Document Studio</p>
+      </div>
+      <div class="cert-meta">
+        <span><b>Name:</b> <span id="cert_name">—</span></span>
+        <span><b>Date:</b> <span id="cert_date">—</span></span>
+      </div>
+      <table class="gst-table">
+        <tr><th>Base Amount</th><td id="cert_amount">₹0.00</td></tr>
+        <tr><th>GST Rate / Charge</th><td id="cert_rate">0%</td></tr>
+        <tr><th>GST Charge Amount</th><td id="cert_gst_charge">₹0.00</td></tr>
+        <tr><th>Total Amount (Incl. GST)</th><th id="cert_total">₹0.00</th></tr>
+      </table>
+      <div class="cert-bank">
+        <b>Bank Details</b><br>
+        Account Holder Name: <span id="cert_holder">—</span><br>
+        Bank Name: <span id="cert_bank">—</span><br>
+        Account Number: <span id="cert_acc">—</span><br>
+        IFSC Code: <span id="cert_ifsc">—</span>
+      </div>
+      <div class="cert-foot">
+        <span>System-generated GST Sale Certificate</span>
+        <span>Authorized Signatory: <b>Kundan</b></span>
+      </div>
+    </section>
+  </main>
 
-  const bytes = new TextEncoder().encode(text || 'OFFICIAL');
-  let hash = 2166136261;
-  for (let i = 0; i < bytes.length; i++) {
-    hash ^= bytes[i];
-    hash = Math.imul(hash, 16777619);
-  }
+  <script>
+    const $ = id => document.getElementById(id);
+    let type = 'reg';
+    const titles = {
+      reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
+      gst: 'GST SALE CERTIFICATE — OFFICIAL',
+      noc: 'NOC LETTER — OFFICIAL',
+      tds: 'TDS CHARGE SUMMARY — OFFICIAL',
+      rbi: 'RBI CLEARANCE NOTE — OFFICIAL',
+      receipt: 'PAYMENT RECEIPT — OFFICIAL',
+      invoice: 'BUSINESS INVOICE — OFFICIAL',
+      estimate: 'SERVICE ESTIMATE — OFFICIAL',
+      ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
+    };
+    const inr = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
-  const grid = Array.from({ length: cells }, () => Array(cells).fill(0));
-
-  function drawFinder(r0, c0) {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const edge = r === 0 || r === 6 || c === 0 || c === 6;
-        const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[r0 + r][c0 + c] = (edge || core) ? 1 : 0;
+    function drawDetailsBarcode(canvas, text) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const cells = 29;
+      const pad = 2;
+      const cellSize = size / (cells + pad * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      const bytes = new TextEncoder().encode(text || 'OFFICIAL');
+      let hash = 2166136261;
+      for (let i = 0; i < bytes.length; i++) { hash ^= bytes[i]; hash = Math.imul(hash, 16777619); }
+      const grid = Array.from({ length: cells }, () => Array(cells).fill(0));
+      function drawFinder(r0, c0) {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const edge = r === 0 || r === 6 || c === 0 || c === 6;
+            const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[r0 + r][c0 + c] = (edge || core) ? 1 : 0;
+          }
+        }
+      }
+      drawFinder(0, 0); drawFinder(0, cells - 7); drawFinder(cells - 7, 0);
+      for (let i = 8; i < cells - 8; i++) { grid[6][i] = i % 2 === 0 ? 1 : 0; grid[i][6] = i % 2 === 0 ? 1 : 0; }
+      let bitIdx = 0;
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+          if (inFinder || r === 6 || c === 6) continue;
+          const b = bytes[bitIdx % bytes.length];
+          const mix = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
+          grid[r][c] = mix;
+          bitIdx++;
+        }
+      }
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect(Math.floor((c + pad) * cellSize), Math.floor((r + pad) * cellSize), Math.ceil(cellSize), Math.ceil(cellSize));
+          }
+        }
       }
     }
-  }
-  drawFinder(0, 0);
-  drawFinder(0, cells - 7);
-  drawFinder(cells - 7, 0);
 
-  for (let i = 8; i < cells - 8; i++) {
-    grid[6][i] = i % 2 === 0 ? 1 : 0;
-    grid[i][6] = i % 2 === 0 ? 1 : 0;
-  }
-
-  let bitIdx = 0;
-  for (let r = 0; r < cells; r++) {
-    for (let c = 0; c < cells; c++) {
-      const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
-      if (inFinder || r === 6 || c === 6) continue;
-      const b = bytes[bitIdx % bytes.length];
-      const mix = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
-      grid[r][c] = mix;
-      bitIdx++;
-    }
-  }
-
-  ctx.fillStyle = '#111827';
-  for (let r = 0; r < cells; r++) {
-    for (let c = 0; c < cells; c++) {
-      if (grid[r][c]) {
-        ctx.fillRect(
-          Math.floor((c + pad) * cellSize),
-          Math.floor((r + pad) * cellSize),
-          Math.ceil(cellSize),
-          Math.ceil(cellSize)
-        );
+    function applyModeUI() {
+      const isGst = type === 'gst';
+      $('defaultFields').style.display = isGst ? 'none' : 'grid';
+      $('gstSaleFields').style.display = isGst ? 'grid' : 'none';
+      if (isGst && !$('gstDate').value) {
+        $('gstDate').value = $('issueDate').value || new Date().toISOString().slice(0, 10);
       }
     }
-  }
-}
 
-document.querySelectorAll('#tabs button').forEach(b => {
-  b.addEventListener('click', () => {
-    type = b.dataset.type;
-    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+    function syncGstCertView() {
+      const baseAmt = Number($('gstAmount').value || 0);
+      const rate = Number($('gstRate').value || 0);
+      const gstCharge = (baseAmt * rate) / 100;
+      const totalAmt = baseAmt + gstCharge;
+
+      $('cert_name').textContent = $('gstCustomer').value || '—';
+      $('cert_date').textContent = $('gstDate').value || '—';
+      $('cert_amount').textContent = inr(baseAmt);
+      $('cert_rate').textContent = rate + '%';
+      $('cert_gst_charge').textContent = inr(gstCharge);
+      $('cert_total').textContent = inr(totalAmt);
+
+      $('cert_holder').textContent = $('gstHolder').value || '—';
+      $('cert_bank').textContent = $('gstBank').value || '—';
+      $('cert_acc').textContent = $('gstAccNo').value || '—';
+      $('cert_ifsc').textContent = $('gstIfsc').value || '—';
+    }
+
+    function update() {
+      applyModeUI();
+      if (type === 'gst') {
+        syncGstCertView();
+        $('docTitle').textContent = titles.gst;
+        $('customerOut').textContent = $('gstCustomer').value || '—';
+        $('issueDateOut').textContent = 'Issue Date: ' + ($('gstDate').value || '—');
+        const baseAmt = Number($('gstAmount').value || 0);
+        const rate = Number($('gstRate').value || 0);
+        const totalAmt = baseAmt + (baseAmt * rate) / 100;
+        $('amountOut').textContent = inr(baseAmt);
+        $('totalOut').textContent = inr(totalAmt);
+        $('accountHolderOut').textContent = $('gstHolder').value || '—';
+        $('bankNameOut').textContent = $('gstBank').value || '—';
+        $('accountNumberOut').textContent = $('gstAccNo').value || '—';
+        $('ifscCodeOut').textContent = $('gstIfsc').value || '—';
+        return;
+      }
+
+      $('docTitle').textContent = titles[type];
+      $('bizOut').textContent = $('business').value || '—';
+      $('contactOut').textContent = $('contact').value;
+      $('customerOut').textContent = $('customer').value || '—';
+      $('numOut').textContent = 'Document No.: ' + ($('number').value || '—');
+      $('issueDateOut').textContent = 'Issue Date: ' + ($('issueDate').value || '—');
+      $('descOut').textContent = $('description').value || '—';
+      $('itemOut').textContent = $('description').value || 'Service / Payment';
+      const formattedAmount = inr($('amount').value);
+      $('amountOut').textContent = formattedAmount;
+      $('totalOut').textContent = formattedAmount;
+      $('accountHolderOut').textContent = $('accountHolder').value || '—';
+      $('bankNameOut').textContent = $('bankName').value || '—';
+      $('accountNumberOut').textContent = $('accountNumber').value || '—';
+      $('ifscCodeOut').textContent = $('ifscCode').value || '—';
+      $('notesOut').textContent = $('notes').value || '—';
+    }
+
+    function syncLetterPrintView() {
+      const biz = $('business').value || 'Official Office Address';
+      const contact = $('contact').value || 'official@example.com / 0000000000';
+      const customer = $('customer').value || 'OFFICIAL RECIPIENT';
+      const docNo = $('number').value || 'KL-001';
+      const dateVal = $('issueDate').value || '—';
+      const desc = $('description').value || 'Official registration entry';
+      const notes = $('notes').value || 'Official Registration Details';
+      const accHolder = $('accountHolder').value || '—';
+      const bankName = $('bankName').value || '—';
+      const accNo = $('accountNumber').value || '—';
+      const ifsc = $('ifscCode').value || '—';
+      const amt = inr($('amount').value);
+      $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
+      $('lv_contact').innerHTML = `<b>Contact:</b> ${contact}`;
+      $('lv_left').innerHTML = `<b>To:</b> ${customer}<br><b>Document No.:</b> ${docNo}<br><b>Amount:</b> ${amt}<br><b>Type:</b> ${titles[type]}`;
+      $('lv_right').innerHTML = `<b>Customer Name:</b> ${customer}<br><b>Account No.:</b> ${accNo}<br><b>IFSC Code:</b> ${ifsc}<br><b>Date:</b> ${dateVal}`;
+      $('lv_account').innerHTML = `<b>Account Details:</b><br>Name: ${accHolder}<br>Bank: ${bankName}<br>A/C No: ${accNo}<br>IFSC Code: ${ifsc}`;
+      $('lv_notes').textContent = notes;
+      const payload = [`Doc: ${titles[type]}`, `No: ${docNo}`, `Date: ${dateVal}`, `Org: ${biz}`, `Contact: ${contact}`, `Customer: ${customer}`, `Amount: ${amt}`, `Holder: ${accHolder}`, `Bank: ${bankName}`, `A/C: ${accNo}`, `IFSC: ${ifsc}`, `Desc: ${desc}`, `Notes: ${notes}`].join(' | ');
+      drawDetailsBarcode($('lv_qr'), payload);
+    }
+
+    document.querySelectorAll('#tabs button').forEach(b => {
+      b.addEventListener('click', () => {
+        type = b.dataset.type;
+        document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+        update();
+      });
+    });
+
+    document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
+    $('preview').addEventListener('click', update);
+    $('download').addEventListener('click', () => {
+      update();
+      if (type === 'gst') {
+        syncGstCertView();
+        document.body.classList.add('print-gst');
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-gst'), 400);
+      } else {
+        document.body.classList.remove('print-gst');
+        syncLetterPrintView();
+        window.print();
+      }
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    $('issueDate').value = today;
+    $('gstDate').value = today;
     update();
-  });
-});
-
-function update() {
-  $('docTitle').textContent = titles[type];
-  $('bizOut').textContent = $('business').value || '—';
-  $('contactOut').textContent = $('contact').value;
-  $('customerOut').textContent = $('customer').value || '—';
-  $('numOut').textContent = 'Document No.: ' + ($('number').value || '—');
-  $('issueDateOut').textContent = 'Issue Date: ' + ($('issueDate').value || '—');
-  $('descOut').textContent = $('description').value || '—';
-  $('itemOut').textContent = $('description').value || 'Service / Payment';
-  const formattedAmount = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-  $('amountOut').textContent = formattedAmount;
-  $('totalOut').textContent = formattedAmount;
-  $('accountHolderOut').textContent = $('accountHolder').value || '—';
-  $('bankNameOut').textContent = $('bankName').value || '—';
-  $('accountNumberOut').textContent = $('accountNumber').value || '—';
-  $('ifscCodeOut').textContent = $('ifscCode').value || '—';
-  $('notesOut').textContent = $('notes').value || '—';
-}
-
-function syncLetterPrintView() {
-  const biz = $('business').value || 'Official Office Address';
-  const contact = $('contact').value || 'official@example.com / 0000000000';
-  const customer = $('customer').value || 'OFFICIAL RECIPIENT';
-  const docNo = $('number').value || 'KL-001';
-  const dateVal = $('issueDate').value || '—';
-  const desc = $('description').value || 'Official registration entry';
-  const notes = $('notes').value || 'Official Registration Details';
-  const accHolder = $('accountHolder').value || '—';
-  const bankName = $('bankName').value || '—';
-  const accNo = $('accountNumber').value || '—';
-  const ifsc = $('ifscCode').value || '—';
-  const amt = Number($('amount').value || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-
-  $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
-  $('lv_contact').innerHTML = `<b>Contact:</b> ${contact}`;
-  $('lv_left').innerHTML = `
-    <b>To:</b> ${customer}<br>
-    <b>Document No.:</b> ${docNo}<br>
-    <b>Amount:</b> ${amt}<br>
-    <b>Type:</b> ${titles[type]}
-  `;
-  $('lv_right').innerHTML = `
-    <b>Customer Name:</b> ${customer}<br>
-    <b>Account No:</b> ${accNo}<br>
-    <b>IFSC Code:</b> ${ifsc}<br>
-    <b>Date:</b> ${dateVal}
-  `;
-  $('lv_account').innerHTML = `
-    <b>Account Details:</b><br>
-    Name: ${accHolder}<br>
-    Bank: ${bankName}<br>
-    A/C No: ${accNo}<br>
-    IFSC Code: ${ifsc}
-  `;
-  $('lv_notes').textContent = notes;
-
-  const payload = [
-    `Doc: ${titles[type]}`,
-    `No: ${docNo}`,
-    `Date: ${dateVal}`,
-    `Org: ${biz}`,
-    `Contact: ${contact}`,
-    `Customer: ${customer}`,
-    `Amount: ${amt}`,
-    `Holder: ${accHolder}`,
-    `Bank: ${bankName}`,
-    `A/C: ${accNo}`,
-    `IFSC: ${ifsc}`,
-    `Desc: ${desc}`,
-    `Notes: ${notes}`
-  ].join(' | ');
-
-  drawDetailsBarcode($('lv_qr'), payload);
-}
-
-document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
-$('preview').addEventListener('click', update);
-$('download').addEventListener('click', () => {
-  update();
-  syncLetterPrintView();
-  window.print();
-});
-
-$('issueDate').value = new Date().toISOString().slice(0, 10);
-update();
-syncLetterPrintView();
-</script>
+    syncLetterPrintView();
+  </script>
 </body>
 </html>
