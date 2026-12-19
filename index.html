@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kundan Lottery — Document Studio (Official)</title>
+  <title>Kerala Lottery — Document Studio (Official)</title>
   <style>
     :root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff;}
     *{box-sizing:border-box}
@@ -81,20 +81,33 @@
     #gstCertPrintView .cert-bank{background:#f7f9fc; border:1px solid #cfd9e8; padding:14px; border-radius:6px; font-size:13px; line-height:1.8;}
     #gstCertPrintView .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
 
+    /* TDS Certificate Print View */
+    #tdsCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border:3px solid #35215c; border-radius:6px; font-family:Arial,sans-serif;}
+    #tdsCertPrintView .cert-head{text-align:center; border-bottom:2px solid #35215c; padding-bottom:12px; margin-bottom:18px;}
+    #tdsCertPrintView .cert-head h2{margin:0 0 4px; color:#35215c; font-size:24px;}
+    #tdsCertPrintView .cert-head p{margin:0; font-size:12px; color:#444;}
+    #tdsCertPrintView .cert-meta{display:flex; justify-content:space-between; gap:12px; background:#f4effc; padding:10px 14px; border:1px solid #d2c6e8; border-radius:5px; font-size:13px; margin-bottom:16px;}
+    #tdsCertPrintView .tds-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
+    #tdsCertPrintView .tds-table th, #tdsCertPrintView .tds-table td{border:1px solid #35215c; padding:10px 12px; text-align:left;}
+    #tdsCertPrintView .tds-table th{background:#f4effc; width:48%;}
+    #tdsCertPrintView .cert-note{background:#faf8ff; border:1px solid #d2c6e8; padding:12px 14px; border-radius:6px; font-size:12px; color:#444; line-height:1.6;}
+    #tdsCertPrintView .cert-foot{margin-top:38px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
+
     @media(max-width:560px){
       .grid{grid-template-columns:1fr}
       .full{grid-column:auto}
       #paper{padding:18px}
-      .meta, #gstCertPrintView .cert-meta{flex-direction:column}
+      .meta, #gstCertPrintView .cert-meta, #tdsCertPrintView .cert-meta{flex-direction:column}
       #letterPrintView .header{padding-left:70px}
     }
     @media print{
       body{background:#fff;margin:0;padding:0}
-      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView{display:none!important}
+      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView{display:none!important}
       main{padding:0;max-width:none}
-      body:not(.print-gst) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
-      body:not(.print-gst) #letterPrintView .watermark-emblem{display:block!important; opacity:0.09!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      body:not(.print-gst):not(.print-tds) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      body:not(.print-gst):not(.print-tds) #letterPrintView .watermark-emblem{display:block!important; opacity:0.09!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
       body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      body.print-tds #tdsCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #35215c!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
       @page{size:A4;margin:8mm}
     }
   </style>
@@ -222,6 +235,34 @@
         </div>
       </div>
 
+      <!-- Compact TDS Certificate fields (only 6 inputs) -->
+      <div class="grid" id="tdsSaleFields" style="display:none">
+        <div class="field">
+          <label>Customer Name</label>
+          <input id="tdsCustomer" placeholder="Enter customer name">
+        </div>
+        <div class="field">
+          <label>Registration Date</label>
+          <input id="tdsRegDate" type="date">
+        </div>
+        <div class="field">
+          <label>Total Winning Amount (₹)</label>
+          <input id="tdsWinningAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>TDS Rate (%)</label>
+          <input id="tdsRate" type="number" min="0" max="100" step="0.01" value="30" placeholder="e.g. 30">
+        </div>
+        <div class="field">
+          <label>TDS Amount (₹)</label>
+          <input id="tdsAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Net Payout Amount (₹)</label>
+          <input id="tdsNetPayout" type="number" min="0" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+
       <div class="actions" style="margin-top:14px">
         <button type="button" class="primary" id="preview">Update Preview</button>
         <button type="button" class="secondary" id="download">Download / Save PDF</button>
@@ -268,7 +309,6 @@
     </section>
 
     <section id="letterPrintView" aria-hidden="true">
-      <!-- 3 Sher / Lion Capital Watermark -->
       <svg class="watermark-emblem" viewBox="0 0 200 220" aria-hidden="true">
         <rect x="38" y="138" width="124" height="18" rx="4" fill="#3a3a3a"/>
         <circle cx="100" cy="147" r="6" fill="#fff5e9"/>
@@ -280,7 +320,6 @@
       </svg>
 
       <div class="header">
-        <!-- Kerala Coin Logo: 2 elephants facing each other, trunks raised -->
         <div class="kerala-coin-logo" aria-label="Kerala coin emblem with two elephants">
           <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="46" fill="#f7e6b5" stroke="#8a6216" stroke-width="3.5"/>
@@ -368,16 +407,43 @@
         <span>Authorized Signatory: <b>Kundan</b></span>
       </div>
     </section>
+
+    <section id="tdsCertPrintView" aria-hidden="true">
+      <div class="cert-head">
+        <h2>TDS DEDUCTION CERTIFICATE</h2>
+        <p>Official TDS Charge Summary — Document Studio</p>
+      </div>
+      <div class="cert-meta">
+        <span><b>Customer Name:</b> <span id="tds_cert_name">—</span></span>
+        <span><b>Registration Date:</b> <span id="tds_cert_date">—</span></span>
+      </div>
+      <table class="tds-table">
+        <tr><th>Total Winning Amount</th><td id="tds_cert_winning">₹0.00</td></tr>
+        <tr><th>TDS Rate</th><td id="tds_cert_rate">0%</td></tr>
+        <tr><th>TDS Amount</th><td id="tds_cert_amount">₹0.00</td></tr>
+        <tr><th>Net Payout Amount</th><th id="tds_cert_net">₹0.00</th></tr>
+      </table>
+      <div class="cert-note">
+        This certificate records the Tax Deducted at Source (TDS) summary for the winning payout as of the registration date shown above.
+      </div>
+      <div class="cert-foot">
+        <span>System-generated TDS Certificate</span>
+        <span>Authorized Signatory: <b>Kundan</b></span>
+      </div>
+    </section>
   </main>
 
   <script>
     const $ = id => document.getElementById(id);
     let type = 'reg';
+    let manualTdsOverride = false;
+    let manualNetOverride = false;
+
     const titles = {
       reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
       gst: 'GST SALE CERTIFICATE — OFFICIAL',
       noc: 'NOC LETTER — OFFICIAL',
-      tds: 'TDS CHARGE SUMMARY — OFFICIAL',
+      tds: 'TDS DEDUCTION CERTIFICATE — OFFICIAL',
       rbi: 'RBI CLEARANCE NOTE — OFFICIAL',
       receipt: 'PAYMENT RECEIPT — OFFICIAL',
       invoice: 'BUSINESS INVOICE — OFFICIAL',
@@ -432,11 +498,34 @@
 
     function applyModeUI() {
       const isGst = type === 'gst';
-      $('defaultFields').style.display = isGst ? 'none' : 'grid';
+      const isTds = type === 'tds';
+      $('defaultFields').style.display = (!isGst && !isTds) ? 'grid' : 'none';
       $('gstSaleFields').style.display = isGst ? 'grid' : 'none';
-      if (isGst && !$('gstDate').value) {
-        $('gstDate').value = $('issueDate').value || new Date().toISOString().slice(0, 10);
+      $('tdsSaleFields').style.display = isTds ? 'grid' : 'none';
+
+      const today = $('issueDate').value || new Date().toISOString().slice(0, 10);
+      if (isGst && !$('gstDate').value) $('gstDate').value = today;
+      if (isTds && !$('tdsRegDate').value) $('tdsRegDate').value = today;
+    }
+
+    function computeTdsValues() {
+      const winning = Number($('tdsWinningAmount').value || 0);
+      const rate = Number($('tdsRate').value || 0);
+      const calcTds = (winning * rate) / 100;
+
+      let tdsAmt = manualTdsOverride && $('tdsAmount').value !== '' ? Number($('tdsAmount').value || 0) : calcTds;
+      if (!manualTdsOverride) {
+        $('tdsAmount').value = winning || rate ? calcTds.toFixed(2) : '';
+        tdsAmt = calcTds;
       }
+
+      const calcNet = Math.max(0, winning - tdsAmt);
+      let netAmt = manualNetOverride && $('tdsNetPayout').value !== '' ? Number($('tdsNetPayout').value || 0) : calcNet;
+      if (!manualNetOverride) {
+        $('tdsNetPayout').value = winning || tdsAmt ? calcNet.toFixed(2) : '';
+        netAmt = calcNet;
+      }
+      return { winning, rate, tdsAmt, netAmt };
     }
 
     function syncGstCertView() {
@@ -458,6 +547,16 @@
       $('cert_ifsc').textContent = $('gstIfsc').value || '—';
     }
 
+    function syncTdsCertView() {
+      const { winning, rate, tdsAmt, netAmt } = computeTdsValues();
+      $('tds_cert_name').textContent = $('tdsCustomer').value || '—';
+      $('tds_cert_date').textContent = $('tdsRegDate').value || '—';
+      $('tds_cert_winning').textContent = inr(winning);
+      $('tds_cert_rate').textContent = rate + '%';
+      $('tds_cert_amount').textContent = inr(tdsAmt);
+      $('tds_cert_net').textContent = inr(netAmt);
+    }
+
     function update() {
       applyModeUI();
       if (type === 'gst') {
@@ -467,13 +566,23 @@
         $('issueDateOut').textContent = 'Issue Date: ' + ($('gstDate').value || '—');
         const baseAmt = Number($('gstAmount').value || 0);
         const rate = Number($('gstRate').value || 0);
-        const totalAmt = baseAmt + (baseAmt * rate) / 100;
         $('amountOut').textContent = inr(baseAmt);
-        $('totalOut').textContent = inr(totalAmt);
+        $('totalOut').textContent = inr(baseAmt + (baseAmt * rate) / 100);
         $('accountHolderOut').textContent = $('gstHolder').value || '—';
         $('bankNameOut').textContent = $('gstBank').value || '—';
         $('accountNumberOut').textContent = $('gstAccNo').value || '—';
         $('ifscCodeOut').textContent = $('gstIfsc').value || '—';
+        return;
+      }
+
+      if (type === 'tds') {
+        syncTdsCertView();
+        const { winning, netAmt } = computeTdsValues();
+        $('docTitle').textContent = titles.tds;
+        $('customerOut').textContent = $('tdsCustomer').value || '—';
+        $('issueDateOut').textContent = 'Registration Date: ' + ($('tdsRegDate').value || '—');
+        $('amountOut').textContent = inr(winning);
+        $('totalOut').textContent = inr(netAmt);
         return;
       }
 
@@ -518,6 +627,11 @@
       drawDetailsBarcode($('lv_qr'), payload);
     }
 
+    $('tdsWinningAmount').addEventListener('input', () => { manualTdsOverride = false; manualNetOverride = false; update(); });
+    $('tdsRate').addEventListener('input', () => { manualTdsOverride = false; manualNetOverride = false; update(); });
+    $('tdsAmount').addEventListener('input', () => { manualTdsOverride = true; manualNetOverride = false; update(); });
+    $('tdsNetPayout').addEventListener('input', () => { manualNetOverride = true; update(); });
+
     document.querySelectorAll('#tabs button').forEach(b => {
       b.addEventListener('click', () => {
         type = b.dataset.type;
@@ -526,25 +640,33 @@
       });
     });
 
-    document.querySelectorAll('input,textarea').forEach(e => e.addEventListener('input', update));
+    document.querySelectorAll('input,textarea').forEach(e => {
+      if (!['tdsWinningAmount','tdsRate','tdsAmount','tdsNetPayout'].includes(e.id)) {
+        e.addEventListener('input', update);
+      }
+    });
+
     $('preview').addEventListener('click', update);
     $('download').addEventListener('click', () => {
       update();
+      document.body.classList.remove('print-gst', 'print-tds');
       if (type === 'gst') {
         syncGstCertView();
         document.body.classList.add('print-gst');
-        window.print();
-        setTimeout(() => document.body.classList.remove('print-gst'), 400);
+      } else if (type === 'tds') {
+        syncTdsCertView();
+        document.body.classList.add('print-tds');
       } else {
-        document.body.classList.remove('print-gst');
         syncLetterPrintView();
-        window.print();
       }
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-gst', 'print-tds'), 400);
     });
 
     const today = new Date().toISOString().slice(0, 10);
     $('issueDate').value = today;
     $('gstDate').value = today;
+    $('tdsRegDate').value = today;
     update();
     syncLetterPrintView();
   </script>
