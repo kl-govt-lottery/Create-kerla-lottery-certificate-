@@ -11,7 +11,9 @@
     header{padding:18px 16px; background:#0e0917; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2;}
     .brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
     .brand h1{font-size:19px;color:var(--gold);margin:0}
+    .brand-actions{display:flex;gap:8px;align-items:center}
     .tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
+    .logout-btn{background:#2c204a;color:#f2ecff;border:1px solid var(--line);padding:6px 11px;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer}
     main{max-width:850px;margin:auto;padding:14px}
     .notice{background:#1e1633; border:1px solid #594487; border-radius:12px; padding:12px; color:#dfd8f0; font-size:13px; line-height:1.5; margin-bottom:14px;}
     .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
@@ -28,6 +30,9 @@
     .actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
     .primary{background:var(--gold);color:#16170e}
     .secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
+    #loginModal{position:fixed;inset:0;background:rgba(10,7,18,.92);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;}
+    #loginModal .card{width:100%;max-width:370px;margin:0;}
+    #loginMsg{color:#ff9b9b;margin:10px 0 0;min-height:18px;}
     #paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28);}
     #paper:after{content:"OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none;}
     .paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
@@ -45,8 +50,6 @@
     .sig-label{font-size:11px;color:#555;margin-top:5px}
     .small{font-size:12px;color:#c6bddb}
     .foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
-
-    /* Hidden on screen; shown only during print/PDF export */
     #letterPrintView{display:none; width:100%; max-width:800px; min-height:270mm; margin:0 auto; padding:22px; background:#fff5e9; color:#292929; border:2px solid #d94b4b; position:relative; overflow:hidden; font-family:Arial,sans-serif;}
     #letterPrintView .watermark-emblem{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:340px; height:340px; opacity:0.08; pointer-events:none; z-index:0;}
     #letterPrintView > *:not(.watermark-emblem){position:relative; z-index:1;}
@@ -68,36 +71,32 @@
     #letterPrintView .stamp{width:106px; height:106px; margin-top:16px; display:flex; align-items:center; justify-content:center;}
     #letterPrintView .stamp svg{width:106px; height:106px; overflow:visible;}
     #letterPrintView .note{border-top:2px solid #bd5353; margin-top:14px; padding-top:8px; color:#b74444; font-size:11px; line-height:1.8;}
-
-    /* GST Certificate Print View */
-    #gstCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border:3px solid #285b9d; border-radius:6px; font-family:Arial,sans-serif;}
-    #gstCertPrintView .cert-head{text-align:center; border-bottom:2px solid #285b9d; padding-bottom:12px; margin-bottom:18px;}
-    #gstCertPrintView .cert-head h2{margin:0 0 4px; color:#285b9d; font-size:24px;}
-    #gstCertPrintView .cert-head p{margin:0; font-size:12px; color:#444;}
-    #gstCertPrintView .cert-meta{display:flex; justify-content:space-between; gap:12px; background:#eef4fc; padding:10px 14px; border:1px solid #bfd3ee; border-radius:5px; font-size:13px; margin-bottom:16px;}
-    #gstCertPrintView .gst-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
-    #gstCertPrintView .gst-table th, #gstCertPrintView .gst-table td{border:1px solid #285b9d; padding:10px 12px; text-align:left;}
-    #gstCertPrintView .gst-table th{background:#eef4fc; width:45%;}
-    #gstCertPrintView .cert-bank{background:#f7f9fc; border:1px solid #cfd9e8; padding:14px; border-radius:6px; font-size:13px; line-height:1.8;}
-    #gstCertPrintView .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
-
-    /* TDS Certificate Print View */
-    #tdsCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border:3px solid #35215c; border-radius:6px; font-family:Arial,sans-serif;}
-    #tdsCertPrintView .cert-head{text-align:center; border-bottom:2px solid #35215c; padding-bottom:12px; margin-bottom:18px;}
-    #tdsCertPrintView .cert-head h2{margin:0 0 4px; color:#35215c; font-size:24px;}
-    #tdsCertPrintView .cert-head p{margin:0; font-size:12px; color:#444;}
-    #tdsCertPrintView .cert-meta{display:flex; justify-content:space-between; gap:12px; background:#f4effc; padding:10px 14px; border:1px solid #d2c6e8; border-radius:5px; font-size:13px; margin-bottom:16px;}
-    #tdsCertPrintView .tds-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
-    #tdsCertPrintView .tds-table th, #tdsCertPrintView .tds-table td{border:1px solid #35215c; padding:10px 12px; text-align:left;}
-    #tdsCertPrintView .tds-table th{background:#f4effc; width:48%;}
-    #tdsCertPrintView .cert-note{background:#faf8ff; border:1px solid #d2c6e8; padding:12px 14px; border-radius:6px; font-size:12px; color:#444; line-height:1.6;}
-    #tdsCertPrintView .cert-foot{margin-top:38px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
-
-    @media(max-width:560px){.grid{grid-template-columns:1fr} .full{grid-column:auto} #paper{padding:18px} .meta, #gstCertPrintView .cert-meta, #tdsCertPrintView .cert-meta{flex-direction:column} #letterPrintView .header{padding-left:70px}}
+    #gstCertPrintView,#tdsCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border-radius:6px; font-family:Arial,sans-serif;}
+    #gstCertPrintView{border:3px solid #285b9d;}
+    #tdsCertPrintView{border:3px solid #35215c;}
+    .cert-head{text-align:center; padding-bottom:12px; margin-bottom:18px;}
+    #gstCertPrintView .cert-head{border-bottom:2px solid #285b9d;}
+    #tdsCertPrintView .cert-head{border-bottom:2px solid #35215c;}
+    .cert-head h2{margin:0 0 4px; font-size:24px;}
+    #gstCertPrintView .cert-head h2{color:#285b9d;}
+    #tdsCertPrintView .cert-head h2{color:#35215c;}
+    .cert-head p{margin:0; font-size:12px; color:#444;}
+    .cert-meta{display:flex; justify-content:space-between; gap:12px; padding:10px 14px; border-radius:5px; font-size:13px; margin-bottom:16px;}
+    #gstCertPrintView .cert-meta{background:#eef4fc; border:1px solid #bfd3ee;}
+    #tdsCertPrintView .cert-meta{background:#f4effc; border:1px solid #d2c6e8;}
+    .gst-table,.tds-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
+    .gst-table th,.gst-table td{border:1px solid #285b9d; padding:10px 12px; text-align:left;}
+    .gst-table th{background:#eef4fc; width:45%;}
+    .tds-table th,.tds-table td{border:1px solid #35215c; padding:10px 12px; text-align:left;}
+    .tds-table th{background:#f4effc; width:48%;}
+    .cert-bank{background:#f7f9fc; border:1px solid #cfd9e8; padding:14px; border-radius:6px; font-size:13px; line-height:1.8;}
+    .cert-note{background:#faf8ff; border:1px solid #d2c6e8; padding:12px 14px; border-radius:6px; font-size:12px; color:#444; line-height:1.6;}
+    .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
+    @media(max-width:560px){.grid{grid-template-columns:1fr} .full{grid-column:auto} #paper{padding:18px} .meta,.cert-meta{flex-direction:column} #letterPrintView .header{padding-left:70px}}
     @media print{
       body{background:#fff;margin:0;padding:0}
-      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView{display:none!important}
-      main{padding:0;max-width:none}
+      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView,#loginModal{display:none!important}
+      main{padding:0;max-width:none;filter:none!important;pointer-events:auto!important}
       body:not(.print-gst):not(.print-tds) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
       body:not(.print-gst):not(.print-tds) #letterPrintView .watermark-emblem{display:block!important; width:340px!important; height:340px!important; opacity:0.08!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
       body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
@@ -107,10 +106,27 @@
   </style>
 </head>
 <body>
+  <div id="loginModal" class="no-print">
+    <div class="card">
+      <h2>Studio Login</h2>
+      <div class="grid" style="grid-template-columns:1fr;">
+        <div class="field"><label>Username</label><input id="loginUser" autocomplete="username" placeholder="Enter username"></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password"></div>
+      </div>
+      <div class="actions" style="margin-top:14px;">
+        <button type="button" class="primary" id="loginBtn" style="width:100%;">Login</button>
+      </div>
+      <p id="loginMsg" class="small"></p>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <h1>◆ Kerala LOTTERY — DOC STUDIO</h1>
-      <span class="tag">OFFICIAL</span>
+      <div class="brand-actions">
+        <span class="tag">OFFICIAL</span>
+        <button type="button" class="logout-btn" id="logoutBtn" style="display:none;">Logout</button>
+      </div>
     </div>
   </header>
 
@@ -134,11 +150,10 @@
 
     <div class="card no-print">
       <h2>2. Enter Details</h2>
-      <!-- Default form fields -->
       <div class="grid" id="defaultFields">
         <div class="field"><label>Business / Organization Name</label><input id="business" value="Kerala Lottery (Official)"></div>
         <div class="field"><label>Contact / Email</label><input id="contact" placeholder="Phone number or email"></div>
-        <div class="field"><label>registration fee/ registration fees</label><input id="registration fees" placeholder="registration fees"></div>
+        <div class="field"><label>Registration Fee / Registration Fees</label><input id="regFee" placeholder="Registration fees"></div>
         <div class="field"><label>Customer / Recipient Name</label><input id="customer" placeholder="Customer name"></div>
         <div class="field"><label>Document Number</label><input id="number" placeholder="e.g. KL-001"></div>
         <div class="field"><label>Issue Date</label><input id="issueDate" type="date"></div>
@@ -151,7 +166,6 @@
         <div class="field full"><label>Additional Notes</label><textarea id="notes" placeholder="Optional notes"></textarea></div>
       </div>
 
-      <!-- Compact GST Sale fields -->
       <div class="grid" id="gstSaleFields" style="display:none">
         <div class="field"><label>Name</label><input id="gstCustomer" placeholder="Enter name"></div>
         <div class="field"><label>Date</label><input id="gstDate" type="date"></div>
@@ -163,7 +177,6 @@
         <div class="field full"><label>IFSC Code</label><input id="gstIfsc" placeholder="IFSC code"></div>
       </div>
 
-      <!-- Compact TDS Certificate fields -->
       <div class="grid" id="tdsSaleFields" style="display:none">
         <div class="field"><label>Customer Name</label><input id="tdsCustomer" placeholder="Enter customer name"></div>
         <div class="field"><label>Registration Date</label><input id="tdsRegDate" type="date"></div>
@@ -221,7 +234,6 @@
 
     <section id="letterPrintView" aria-hidden="true">
       <svg class="watermark-emblem" viewBox="0 0 260 280" aria-hidden="true">
-        <!-- 3 Lions silhouette -->
         <circle cx="130" cy="68" r="26" fill="#3a3a3a"/>
         <circle cx="94" cy="86" r="20" fill="#3a3a3a"/>
         <circle cx="166" cy="86" r="20" fill="#3a3a3a"/>
@@ -229,7 +241,6 @@
         <ellipse cx="86" cy="96" rx="10" ry="7" fill="#525252"/>
         <ellipse cx="174" cy="96" rx="10" ry="7" fill="#525252"/>
         <path d="M76 112 Q130 98 184 112 L174 148 L86 148 Z" fill="#3a3a3a"/>
-        <!-- Abacus + Chakra -->
         <rect x="68" y="152" width="124" height="28" rx="4" fill="#3a3a3a"/>
         <circle cx="130" cy="166" r="10" fill="#fff5e9"/>
         <circle cx="130" cy="166" r="8" fill="none" stroke="#3a3a3a" stroke-width="1.4"/>
@@ -238,20 +249,16 @@
         <line x1="122" y1="166" x2="138" y2="166" stroke="#3a3a3a" stroke-width="1"/>
         <line x1="124.3" y1="160.3" x2="135.7" y2="171.7" stroke="#3a3a3a" stroke-width="1"/>
         <line x1="135.7" y1="160.3" x2="124.3" y2="171.7" stroke="#3a3a3a" stroke-width="1"/>
-        <!-- Lotus bell base -->
         <path d="M56 184 L204 184 L182 232 L78 232 Z" fill="#3a3a3a"/>
       </svg>
-
       <div class="header">
         <div class="kerala-coin-logo" aria-label="Kerala coin emblem with two elephants">
           <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="46" fill="#f7e6b5" stroke="#8a6216" stroke-width="3.5"/>
             <circle cx="50" cy="50" r="40" fill="none" stroke="#b38424" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <!-- Left Elephant -->
             <path d="M16 64 L16 50 Q16 42 25 42 L34 42 Q40 35 46 39 Q49 42 47 47 L45 53 Q48 59 45 64 L40 64 L40 68 L35 68 L35 58 L30 58 L30 68 L25 68 L25 58 L21 58 L21 68 Z" fill="#5c3d0c"/>
             <ellipse cx="33" cy="49" rx="6.5" ry="7.5" fill="#4a3008"/>
             <path d="M46 45 Q51 51 48 59" fill="none" stroke="#fffdf5" stroke-width="1.7" stroke-linecap="round"/>
-            <!-- Right Elephant -->
             <path d="M84 64 L84 50 Q84 42 75 42 L66 42 Q60 35 54 39 Q51 42 53 47 L55 53 Q52 59 55 64 L60 64 L60 68 L65 68 L65 58 L70 58 L70 68 L75 68 L75 58 L79 58 L79 68 Z" fill="#5c3d0c"/>
             <ellipse cx="67" cy="49" rx="6.5" ry="7.5" fill="#4a3008"/>
             <path d="M54 45 Q49 51 52 59" fill="none" stroke="#fffdf5" stroke-width="1.7" stroke-linecap="round"/>
@@ -263,12 +270,10 @@
         <p>Registration Letter – Official Document</p>
         <div class="official-label">OFFICIAL REGISTRATION LETTER</div>
       </div>
-
       <div class="address">
         <div id="lv_addr"></div>
         <div id="lv_contact"></div>
       </div>
-
       <div class="letter-title-row">
         <h3>Lottery Registration Letter</h3>
         <div class="barcode-box" title="Scan to view PDF details">
@@ -276,20 +281,16 @@
           <div class="barcode-caption">SCAN DETAILS</div>
         </div>
       </div>
-
       <div class="details">
         <div id="lv_left"></div>
         <div id="lv_right"></div>
       </div>
-
       <div class="description">
         <p><b>Respected Sir/Madam:</b></p>
         <p>There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount..</p>
         <p>Please verify all ticket, account, and reference details before proceeding.</p>
       </div>
-
       <div class="account" id="lv_account"></div>
-
       <div class="stamp" aria-label="Kerala State lottery permission granted">
         <svg viewBox="0 0 120 120">
           <defs>
@@ -304,7 +305,6 @@
           <text x="60" y="69" text-anchor="middle" fill="#1d5bbf" font-size="8.5" font-weight="bold">Lottery</text>
         </svg>
       </div>
-
       <div class="refund" id="lv_notes"></div>
       <div class="note">
         <b>Note :-</b><br>
@@ -369,9 +369,14 @@
 
   <script>
     const $ = id => document.getElementById(id);
+    const AUTH_KEY = 'kl_studio_auth_v1';
+    const LOGIN_USER = 'bihar';
+    const LOGIN_PASS = 'bihar@00';
+
     let type = 'reg';
     let manualTdsOverride = false;
     let manualNetOverride = false;
+
     const titles = {
       reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
       gst: 'GST SALE CERTIFICATE — OFFICIAL',
@@ -383,12 +388,47 @@
       estimate: 'SERVICE ESTIMATE — OFFICIAL',
       ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
     };
+
+    const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
     const inr = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
     const formatRegFee = () => {
-      const raw = $('registration fees').value.trim();
+      const raw = $('regFee').value.trim();
       if (!raw) return '—';
       return isNaN(Number(raw)) ? raw : inr(raw);
     };
+
+    function setLoggedIn(state) {
+      $('loginModal').style.display = state ? 'none' : 'flex';
+      $('logoutBtn').style.display = state ? 'inline-block' : 'none';
+      const mainEl = document.querySelector('main');
+      mainEl.style.filter = state ? 'none' : 'blur(6px)';
+      mainEl.style.pointerEvents = state ? 'auto' : 'none';
+      mainEl.setAttribute('aria-hidden', state ? 'false' : 'true');
+    }
+
+    function attemptLogin() {
+      const user = $('loginUser').value.trim();
+      const pass = $('loginPass').value;
+      if (user === LOGIN_USER && pass === LOGIN_PASS) {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ user, at: Date.now() }));
+        $('loginMsg').textContent = '';
+        $('loginPass').value = '';
+        setLoggedIn(true);
+      } else {
+        $('loginMsg').textContent = 'Galat username ya password.';
+      }
+    }
+
+    $('loginBtn').addEventListener('click', attemptLogin);
+    $('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+    $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+    $('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(AUTH_KEY);
+      setLoggedIn(false);
+    });
 
     function drawDetailsBarcode(canvas, text) {
       const ctx = canvas.getContext('2d');
@@ -400,7 +440,10 @@
       ctx.fillRect(0, 0, size, size);
       const bytes = new TextEncoder().encode(text || 'OFFICIAL');
       let hash = 2166136261;
-      for (let i = 0; i < bytes.length; i++) { hash ^= bytes[i]; hash = Math.imul(hash, 16777619); }
+      for (let i = 0; i < bytes.length; i++) {
+        hash ^= bytes[i];
+        hash = Math.imul(hash, 16777619);
+      }
       const grid = Array.from({ length: cells }, () => Array(cells).fill(0));
       function drawFinder(r0, c0) {
         for (let r = 0; r < 7; r++) {
@@ -411,16 +454,20 @@
           }
         }
       }
-      drawFinder(0, 0); drawFinder(0, cells - 7); drawFinder(cells - 7, 0);
-      for (let i = 8; i < cells - 8; i++) { grid[6][i] = i % 2 === 0 ? 1 : 0; grid[i][6] = i % 2 === 0 ? 1 : 0; }
+      drawFinder(0, 0);
+      drawFinder(0, cells - 7);
+      drawFinder(cells - 7, 0);
+      for (let i = 8; i < cells - 8; i++) {
+        grid[6][i] = i % 2 === 0 ? 1 : 0;
+        grid[i][6] = i % 2 === 0 ? 1 : 0;
+      }
       let bitIdx = 0;
       for (let r = 0; r < cells; r++) {
         for (let c = 0; c < cells; c++) {
           const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
           if (inFinder || r === 6 || c === 6) continue;
           const b = bytes[bitIdx % bytes.length];
-          const mix = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
-          grid[r][c] = mix;
+          grid[r][c] = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
           bitIdx++;
         }
       }
@@ -450,10 +497,16 @@
       const rate = Number($('tdsRate').value || 0);
       const calcTds = (winning * rate) / 100;
       let tdsAmt = manualTdsOverride && $('tdsAmount').value !== '' ? Number($('tdsAmount').value || 0) : calcTds;
-      if (!manualTdsOverride) { $('tdsAmount').value = winning || rate ? calcTds.toFixed(2) : ''; tdsAmt = calcTds; }
+      if (!manualTdsOverride) {
+        $('tdsAmount').value = winning || rate ? calcTds.toFixed(2) : '';
+        tdsAmt = calcTds;
+      }
       const calcNet = Math.max(0, winning - tdsAmt);
       let netAmt = manualNetOverride && $('tdsNetPayout').value !== '' ? Number($('tdsNetPayout').value || 0) : calcNet;
-      if (!manualNetOverride) { $('tdsNetPayout').value = winning || tdsAmt ? calcNet.toFixed(2) : ''; netAmt = calcNet; }
+      if (!manualNetOverride) {
+        $('tdsNetPayout').value = winning || tdsAmt ? calcNet.toFixed(2) : '';
+        netAmt = calcNet;
+      }
       return { winning, rate, tdsAmt, netAmt };
     }
 
@@ -547,28 +600,18 @@
       const amt = inr($('amount').value);
       const regFee = formatRegFee();
 
-      $('lv_addr').innerHTML = `<b>Address:-</b><br>${biz}<br>${desc}`;
-      $('lv_contact').innerHTML = `<b>Contact:</b> ${contact}`;
-      $('lv_left').innerHTML = `<b>To:</b> ${customer}<br><b>Document No.:</b> ${docNo}<br><b>Amount:</b> ${amt}<br><b>Registration Fees:</b> ${regFee}<br><b>Type:</b> ${titles[type]}`;
-      $('lv_right').innerHTML = `<b>Customer Name:</b> ${customer}<br><b>Account No.:</b> ${accNo}<br><b>IFSC Code:</b> ${ifsc}<br><b>Date:</b> ${dateVal}`;
-      $('lv_account').innerHTML = `<b>Account Details:</b><br>Name: ${accHolder}<br>Bank: ${bankName}<br>A/C No: ${accNo}<br>IFSC Code: ${ifsc}`;
+      $('lv_addr').innerHTML = `<b>Address:-</b><br>${escapeHtml(biz)}<br>${escapeHtml(desc)}`;
+      $('lv_contact').innerHTML = `<b>Contact:</b> ${escapeHtml(contact)}`;
+      $('lv_left').innerHTML = `<b>To:</b> ${escapeHtml(customer)}<br><b>Document No.:</b> ${escapeHtml(docNo)}<br><b>Amount:</b> ${escapeHtml(amt)}<br><b>Registration Fees:</b> ${escapeHtml(regFee)}<br><b>Type:</b> ${escapeHtml(titles[type])}`;
+      $('lv_right').innerHTML = `<b>Customer Name:</b> ${escapeHtml(customer)}<br><b>Account No.:</b> ${escapeHtml(accNo)}<br><b>IFSC Code:</b> ${escapeHtml(ifsc)}<br><b>Date:</b> ${escapeHtml(dateVal)}`;
+      $('lv_account').innerHTML = `<b>Account Details:</b><br>Name: ${escapeHtml(accHolder)}<br>Bank: ${escapeHtml(bankName)}<br>A/C No: ${escapeHtml(accNo)}<br>IFSC Code: ${escapeHtml(ifsc)}`;
       $('lv_notes').textContent = notes;
 
       const payload = [
-        `Doc: ${titles[type]}`,
-        `No: ${docNo}`,
-        `Date: ${dateVal}`,
-        `Org: ${biz}`,
-        `Contact: ${contact}`,
-        `Customer: ${customer}`,
-        `Amount: ${amt}`,
-        `Reg Fee: ${regFee}`,
-        `Holder: ${accHolder}`,
-        `Bank: ${bankName}`,
-        `A/C: ${accNo}`,
-        `IFSC: ${ifsc}`,
-        `Desc: ${desc}`,
-        `Notes: ${notes}`
+        `Doc: ${titles[type]}`, `No: ${docNo}`, `Date: ${dateVal}`, `Org: ${biz}`,
+        `Contact: ${contact}`, `Customer: ${customer}`, `Amount: ${amt}`, `Reg Fee: ${regFee}`,
+        `Holder: ${accHolder}`, `Bank: ${bankName}`, `A/C: ${accNo}`, `IFSC: ${ifsc}`,
+        `Desc: ${desc}`, `Notes: ${notes}`
       ].join(' | ');
       drawDetailsBarcode($('lv_qr'), payload);
     }
@@ -587,7 +630,7 @@
     });
 
     document.querySelectorAll('input,textarea').forEach(e => {
-      if (!['tdsWinningAmount','tdsRate','tdsAmount','tdsNetPayout'].includes(e.id)) {
+      if (!['tdsWinningAmount','tdsRate','tdsAmount','tdsNetPayout','loginUser','loginPass'].includes(e.id)) {
         e.addEventListener('input', update);
       }
     });
@@ -615,6 +658,7 @@
     $('tdsRegDate').value = today;
     update();
     syncLetterPrintView();
+    setLoggedIn(Boolean(localStorage.getItem(AUTH_KEY)));
   </script>
 </body>
 </html>
