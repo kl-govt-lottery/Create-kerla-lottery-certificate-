@@ -93,16 +93,7 @@
     .cert-note{background:#faf8ff; border:1px solid #d2c6e8; padding:12px 14px; border-radius:6px; font-size:12px; color:#444; line-height:1.6;}
     .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
     @media(max-width:560px){.grid{grid-template-columns:1fr} .full{grid-column:auto} #paper{padding:18px} .meta,.cert-meta{flex-direction:column} #letterPrintView .header{padding-left:70px}}
-    @media print{
-      body{background:#fff;margin:0;padding:0}
-      .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView,#loginModal{display:none!important}
-      main{padding:0;max-width:none;filter:none!important;pointer-events:auto!important}
-      body:not(.print-gst):not(.print-tds) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
-      body:not(.print-gst):not(.print-tds) #letterPrintView .watermark-emblem{display:block!important; width:340px!important; height:340px!important; opacity:0.08!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
-      body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
-      body.print-tds #tdsCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #35215c!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
-      @page{size:A4;margin:8mm}
-    }
+    @media print{body{background:#fff;margin:0;padding:0} .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView,#loginModal{display:none!important} main{padding:0;max-width:none;filter:none!important;pointer-events:auto!important} body:not(.print-gst):not(.print-tds) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body:not(.print-gst):not(.print-tds) #letterPrintView .watermark-emblem{display:block!important; width:340px!important; height:340px!important; opacity:0.08!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body.print-tds #tdsCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #35215c!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} @page{size:A4;margin:8mm} }
   </style>
 </head>
 <body>
@@ -372,7 +363,6 @@
     const AUTH_KEY = 'kl_studio_auth_v1';
     const LOGIN_USER = 'bihar';
     const LOGIN_PASS = 'bihar@00';
-
     let type = 'reg';
     let manualTdsOverride = false;
     let manualNetOverride = false;
@@ -386,13 +376,10 @@
       receipt: 'PAYMENT RECEIPT — OFFICIAL',
       invoice: 'BUSINESS INVOICE — OFFICIAL',
       estimate: 'SERVICE ESTIMATE — OFFICIAL',
-    state transfer tax: ' state transfer tax— OFFICIAL'
+      ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
     };
 
-    const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-
+    const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     const inr = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
     const formatRegFee = () => {
       const raw = $('regFee').value.trim();
@@ -599,14 +586,12 @@
       const ifsc = $('ifscCode').value || '—';
       const amt = inr($('amount').value);
       const regFee = formatRegFee();
-
       $('lv_addr').innerHTML = `<b>Address:-</b><br>${escapeHtml(biz)}<br>${escapeHtml(desc)}`;
       $('lv_contact').innerHTML = `<b>Contact:</b> ${escapeHtml(contact)}`;
       $('lv_left').innerHTML = `<b>To:</b> ${escapeHtml(customer)}<br><b>Document No.:</b> ${escapeHtml(docNo)}<br><b>Amount:</b> ${escapeHtml(amt)}<br><b>Registration Fees:</b> ${escapeHtml(regFee)}<br><b>Type:</b> ${escapeHtml(titles[type])}`;
       $('lv_right').innerHTML = `<b>Customer Name:</b> ${escapeHtml(customer)}<br><b>Account No.:</b> ${escapeHtml(accNo)}<br><b>IFSC Code:</b> ${escapeHtml(ifsc)}<br><b>Date:</b> ${escapeHtml(dateVal)}`;
       $('lv_account').innerHTML = `<b>Account Details:</b><br>Name: ${escapeHtml(accHolder)}<br>Bank: ${escapeHtml(bankName)}<br>A/C No: ${escapeHtml(accNo)}<br>IFSC Code: ${escapeHtml(ifsc)}`;
       $('lv_notes').textContent = notes;
-
       const payload = [
         `Doc: ${titles[type]}`, `No: ${docNo}`, `Date: ${dateVal}`, `Org: ${biz}`,
         `Contact: ${contact}`, `Customer: ${customer}`, `Amount: ${amt}`, `Reg Fee: ${regFee}`,
