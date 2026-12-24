@@ -1,649 +1,1192 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kerala Lottery — Document Studio (Official)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editable Lottery Registration Letter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root{--bg:#120d1d; --panel:#1b142c; --panel2:#251b3d; --gold:#f3c846; --line:#47376b; --muted:#c6bddb; --white:#faf8ff;}
-    *{box-sizing:border-box}
-    body{margin:0; background:radial-gradient(circle at top,#2b1c4a,#120d1d 65%); color:var(--white); font:15px Arial,sans-serif;}
-    header{padding:18px 16px; background:#0e0917; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2;}
-    .brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .brand h1{font-size:19px;color:var(--gold);margin:0}
-    .brand-actions{display:flex;gap:8px;align-items:center}
-    .tag{font-size:11px;border:1px solid #a8872b;color:var(--gold);padding:6px 8px;border-radius:7px}
-    .logout-btn{background:#2c204a;color:#f2ecff;border:1px solid var(--line);padding:6px 11px;border-radius:7px;font-size:12px;font-weight:bold;cursor:pointer}
-    main{max-width:850px;margin:auto;padding:14px}
-    .notice{background:#1e1633; border:1px solid #594487; border-radius:12px; padding:12px; color:#dfd8f0; font-size:13px; line-height:1.5; margin-bottom:14px;}
-    .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
-    .tabs button{white-space:nowrap; background:#1f1733; border:1px solid var(--line); color:#e8e2f5; padding:10px; border-radius:8px; cursor:pointer;}
-    .tabs button.active{background:var(--gold);color:#17180e;font-weight:bold}
-    .card{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px; margin:12px 0;}
-    .card h2{font-size:17px;color:var(--gold);margin:0 0 12px}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .field label{display:block;font-size:12px;color:#d6cde8;margin:0 0 6px}
-    .field input,.field textarea,.field select{width:100%; background:#110b1d; border:1px solid #554280; color:white; border-radius:8px; padding:12px; font-size:14px; outline:none;}
-    .field textarea{min-height:75px;resize:vertical}
-    .full{grid-column:1/-1}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}
-    .actions button{border:0;border-radius:9px;padding:13px 16px;font-weight:bold;cursor:pointer}
-    .primary{background:var(--gold);color:#16170e}
-    .secondary{background:#2c204a;color:#f2ecff;border:1px solid var(--line)!important}
-    #loginModal{position:fixed;inset:0;background:rgba(10,7,18,.92);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;}
-    #loginModal .card{width:100%;max-width:370px;margin:0;}
-    #loginMsg{color:#ff9b9b;margin:10px 0 0;min-height:18px;}
-    #paper{background:#fffdf7; color:#222; padding:30px; margin:14px 0; border-radius:6px; position:relative; min-height:380px; overflow:hidden; border:2px solid #432e6e; box-shadow:0 8px 24px rgba(0,0,0,.28);}
-    #paper:after{content:"OFFICIAL DOCUMENT"; position:absolute; top:45%; left:0; right:0; text-align:center; font-size:26px; font-weight:bold; color:rgba(180,0,0,.13); transform:rotate(-24deg); pointer-events:none;}
-    .paperhead{text-align:center;border-bottom:2px solid #432e6e;padding-bottom:14px}
-    .paperhead h2{color:#35215c;margin:0 0 6px;letter-spacing:.5px}
-    .paperhead p{margin:3px;font-size:12px}
-    .meta{display:flex; justify-content:space-between; gap:10px; margin:16px 0; font-size:13px; background:#f4effc; padding:10px 12px; border-radius:6px; border:1px solid #d7cceb;}
-    .paperbody h3{color:#35215c;margin:14px 0 6px}
-    .paperbody table{width:100%;border-collapse:collapse;margin:14px 0}
-    .paperbody td,.paperbody th{border:1px solid #aaa;padding:9px;text-align:left}
-    .paperbody th{background:#ebe4f7}
-    .bank-box{background:#f4effc; border:1px solid #d2c6e8; border-radius:6px; padding:12px 14px; margin:14px 0; font-size:13px; line-height:1.6;}
-    .sign-row{display:flex;justify-content:flex-end;margin-top:26px}
-    .sign-box{text-align:center;min-width:200px;padding-top:6px}
-    .sig-script{font-family:"Brush Script MT","Lucida Handwriting","Segoe Script",cursive; font-size:30px; color:#35215c; line-height:1.1; border-bottom:1px solid #555; padding:0 14px 4px;}
-    .sig-label{font-size:11px;color:#555;margin-top:5px}
-    .small{font-size:12px;color:#c6bddb}
-    .foot{border-top:1px solid #aaa;margin-top:24px;padding-top:10px;font-size:11px;color:#555}
-    #letterPrintView{display:none; width:100%; max-width:800px; min-height:270mm; margin:0 auto; padding:22px; background:#fff5e9; color:#292929; border:2px solid #d94b4b; position:relative; overflow:hidden; font-family:Arial,sans-serif;}
-    #letterPrintView .watermark-emblem{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:340px; height:340px; opacity:0.08; pointer-events:none; z-index:0;}
-    #letterPrintView > *:not(.watermark-emblem){position:relative; z-index:1;}
-    #letterPrintView .header{position:relative; text-align:center; padding:5px 5px 5px 76px;}
-    .kerala-coin-logo{position:absolute; left:4px; top:2px; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
-    .kerala-coin-logo svg{width:64px; height:64px; overflow:visible;}
-    #letterPrintView .header h2{color:#285b9d;font-size:23px;margin:8px 0 3px}
-    #letterPrintView .header p{font-size:12px;margin:0}
-    .official-label{color:#c52d2d;font-size:13px;font-weight:bold;margin-top:7px}
-    #letterPrintView .address{border:1px solid #ddd3c6; background:rgba(255,255,255,0.45); padding:10px; margin-top:15px; font-size:11px; line-height:1.6; display:flex; justify-content:space-between; gap:10px;}
-    .letter-title-row{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:20px 0 14px;}
-    #letterPrintView h3{color:#3975b9;font-size:19px;margin:0}
-    .barcode-box{display:flex; flex-direction:column; align-items:center; background:#fff; border:1px solid #c9b9a6; border-radius:4px; padding:5px 6px 4px; flex-shrink:0;}
-    #lv_qr{width:78px; height:78px; display:block;}
-    .barcode-caption{font-size:8px; font-weight:bold; color:#285b9d; letter-spacing:.4px; margin-top:2px;}
-    #letterPrintView .details{display:grid; grid-template-columns:1fr 1fr; gap:20px; font-size:12px; line-height:2;}
-    #letterPrintView .description, #letterPrintView .account, #letterPrintView .refund{margin-top:18px;font-size:12px;line-height:1.65}
-    #letterPrintView .refund{font-weight:bold}
-    #letterPrintView .stamp{width:106px; height:106px; margin-top:16px; display:flex; align-items:center; justify-content:center;}
-    #letterPrintView .stamp svg{width:106px; height:106px; overflow:visible;}
-    #letterPrintView .note{border-top:2px solid #bd5353; margin-top:14px; padding-top:8px; color:#b74444; font-size:11px; line-height:1.8;}
-    #gstCertPrintView,#tdsCertPrintView{display:none; width:100%; max-width:800px; min-height:250mm; margin:0 auto; padding:28px; background:#fffdf7; color:#1f1f1f; border-radius:6px; font-family:Arial,sans-serif;}
-    #gstCertPrintView{border:3px solid #285b9d;}
-    #tdsCertPrintView{border:3px solid #35215c;}
-    .cert-head{text-align:center; padding-bottom:12px; margin-bottom:18px;}
-    #gstCertPrintView .cert-head{border-bottom:2px solid #285b9d;}
-    #tdsCertPrintView .cert-head{border-bottom:2px solid #35215c;}
-    .cert-head h2{margin:0 0 4px; font-size:24px;}
-    #gstCertPrintView .cert-head h2{color:#285b9d;}
-    #tdsCertPrintView .cert-head h2{color:#35215c;}
-    .cert-head p{margin:0; font-size:12px; color:#444;}
-    .cert-meta{display:flex; justify-content:space-between; gap:12px; padding:10px 14px; border-radius:5px; font-size:13px; margin-bottom:16px;}
-    #gstCertPrintView .cert-meta{background:#eef4fc; border:1px solid #bfd3ee;}
-    #tdsCertPrintView .cert-meta{background:#f4effc; border:1px solid #d2c6e8;}
-    .gst-table,.tds-table{width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:14px;}
-    .gst-table th,.gst-table td{border:1px solid #285b9d; padding:10px 12px; text-align:left;}
-    .gst-table th{background:#eef4fc; width:45%;}
-    .tds-table th,.tds-table td{border:1px solid #35215c; padding:10px 12px; text-align:left;}
-    .tds-table th{background:#f4effc; width:48%;}
-    .cert-bank{background:#f7f9fc; border:1px solid #cfd9e8; padding:14px; border-radius:6px; font-size:13px; line-height:1.8;}
-    .cert-note{background:#faf8ff; border:1px solid #d2c6e8; padding:12px 14px; border-radius:6px; font-size:12px; color:#444; line-height:1.6;}
-    .cert-foot{margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:12px; color:#555;}
-    @media(max-width:560px){.grid{grid-template-columns:1fr} .full{grid-column:auto} #paper{padding:18px} .meta,.cert-meta{flex-direction:column} #letterPrintView .header{padding-left:70px}}
-    @media print{body{background:#fff;margin:0;padding:0} .no-print,header,main>.notice,main>.card,.tabs,#paper,#letterPrintView,#gstCertPrintView,#tdsCertPrintView,#loginModal{display:none!important} main{padding:0;max-width:none;filter:none!important;pointer-events:auto!important} body:not(.print-gst):not(.print-tds) #letterPrintView{display:block!important; background:#fff5e9!important; border:2px solid #d94b4b!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body:not(.print-gst):not(.print-tds) #letterPrintView .watermark-emblem{display:block!important; width:340px!important; height:340px!important; opacity:0.08!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body.print-gst #gstCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #285b9d!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} body.print-tds #tdsCertPrintView{display:block!important; background:#fffdf7!important; border:3px solid #35215c!important; print-color-adjust:exact; -webkit-print-color-adjust:exact;} @page{size:A4;margin:8mm} }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #e2e8f0;
+    }
+
+    /* Toast notification hidden by default until triggered */
+    #toast-box {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+    }
+
+    /* A4 Letter Sheet matching the uploaded document aesthetic */
+    .letter-sheet {
+      width: 794px;
+      height: 1123px;
+      background-color: #fbf4e9;
+      border: 2.5px solid #ef4444;
+      position: relative;
+      padding: 18px 28px;
+      color: #111827;
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Subtle central emblem watermark */
+    .watermark-emblem {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 310px;
+      opacity: 0.13;
+      pointer-events: none;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .letter-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Optional uploaded PDF or Photo canvas/image layer */
+    .uploaded-doc-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: none;
+    }
+
+    .uploaded-doc-layer canvas,
+    .uploaded-doc-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Custom text overlays placed directly over uploaded photo/PDF or sheet */
+    .custom-text-overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .placed-text-item {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 1px 4px;
+      border: 1px dashed rgba(37, 99, 235, 0.55);
+      border-radius: 3px;
+      background: #ffffff;
+      color: #111827;
+      white-space: nowrap;
+      line-height: 1.25;
+      user-select: none;
+    }
+
+    /* Allows long paragraph text boxes to wrap cleanly inside the A4 sheet width */
+    .placed-text-item.wrapped-text {
+      white-space: normal;
+      max-width: 665px;
+      line-height: 1.32;
+    }
+
+    .placed-text-item.selected {
+      border: 1.5px solid #2563eb;
+      background: rgba(239, 246, 255, 0.88);
+    }
+
+    /* Direct inline editing mode when double-clicking or editing text box */
+    .placed-text-item.editing {
+      cursor: text;
+      user-select: text;
+      background: #ffffff;
+      border: 1.5px solid #059669;
+      min-width: 120px;
+      outline: none;
+    }
+
+    /* Hide dashed box borders during PDF export so output looks clean */
+    .exporting-pdf .placed-text-item {
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .hindi-text {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .single-line-notice {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      font-size: 9.2px;
+      line-height: 1.32;
+    }
+
+    .salutation-one-line {
+      white-space: nowrap;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    /* Responsive scale container so full 794px A4 sheet fits cleanly in smaller viewports */
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .letter-scale-box {
+      transform-origin: top center;
+      width: 794px;
+      height: 1123px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
-<body>
-  <div id="loginModal" class="no-print">
-    <div class="card">
-      <h2>Studio Login</h2>
-      <div class="grid" style="grid-template-columns:1fr;">
-        <div class="field"><label>Username</label><input id="loginUser" autocomplete="username" placeholder="Enter username"></div>
-        <div class="field"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password"></div>
+<body class="min-h-screen p-3 sm:p-6">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
+    <span id="toast-message">PDF downloaded successfully!</span>
+  </div>
+
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Editor Controls -->
+    <div class="lg:col-span-4 bg-white rounded-2xl shadow-md p-4 sm:p-5 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Edit Letter Fields</h2>
+          <p class="text-xs text-slate-500">Update any detail &amp; download PDF</p>
+        </div>
+        <button
+          type="button"
+          onclick="resetAllFields()"
+          class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Reset
+        </button>
       </div>
-      <div class="actions" style="margin-top:14px;">
-        <button type="button" class="primary" id="loginBtn" style="width:100%;">Login</button>
+
+      <button
+        type="button"
+        id="download-btn"
+        onclick="exportLetterPDF()"
+        class="w-full mb-4 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow transition cursor-pointer flex items-center justify-center gap-2"
+      >
+        <span>Download Editable PDF</span>
+      </button>
+
+      <div class="space-y-3 max-h-[72vh] overflow-y-auto pr-1">
+        <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
+          <label class="block text-xs font-bold text-blue-900">1. Upload PDF (Edit, Remove &amp; Download)</label>
+          <input id="f-doc-upload" type="file" accept="application/pdf,image/*" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-semibold text-slate-700">Opacity:</label>
+            <input id="f-doc-opacity" type="range" min="0.2" max="1" step="0.05" value="1" class="w-32" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="extractPdfTextBlocks()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
+              Load PDF Text Boxes
+            </button>
+            <button type="button" onclick="clearUploadedDoc()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 cursor-pointer">
+              Remove PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <label class="block text-xs font-bold text-emerald-950">2. Edit / Remove / Add Text on PDF</label>
+          <textarea id="f-new-text" rows="2" placeholder="Naya text likhein ya neeche se kisi text ko edit/remove karein..." class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 hindi-text"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Font Size (px)</label>
+              <input id="f-text-size" type="number" min="10" max="64" value="14" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Text Color</label>
+              <input id="f-text-color" type="color" value="#111827" class="w-full h-8 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+              + Add Text
+            </button>
+            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
+              + Preset Fields
+            </button>
+            <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">
+              Remove Selected
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-600">Sirf <strong>Refundable amount 6,000</strong> ko drag karke kahin bhi rakh sakte hain; baaki text position lock hai. Double-click ya list se edit/remove karein.</p>
+          <div id="custom-text-list" class="space-y-1.5 pt-1 max-h-56 overflow-y-auto"></div>
+        </div>
       </div>
-      <p id="loginMsg" class="small"></p>
+    </div>
+
+    <!-- Right Column: Live Document Preview -->
+    <div class="lg:col-span-8 bg-slate-300 rounded-2xl p-3 sm:p-5 preview-stage">
+      <div id="letter-scale-box" class="letter-scale-box">
+        <div id="letter-sheet" class="letter-sheet">
+
+          <!-- Uploaded PDF or Photo Layer -->
+          <div id="o-doc-layer" class="uploaded-doc-layer">
+            <canvas id="o-doc-canvas" class="hidden"></canvas>
+            <img id="o-doc-img" alt="Uploaded Document" class="hidden" />
+          </div>
+
+          <!-- Central Watermark -->
+          <div id="o-default-watermark" class="watermark-emblem" aria-hidden="true">
+            <svg viewBox="0 0 200 220" class="w-56 h-60 mx-auto fill-stone-500">
+              <circle cx="100" cy="65" r="36" />
+              <circle cx="52" cy="82" r="24" />
+              <circle cx="148" cy="82" r="24" />
+              <rect x="65" y="102" width="70" height="75" rx="14" />
+              <rect x="40" y="177" width="120" height="12" rx="4" />
+            </svg>
+            <div class="text-xl font-bold tracking-widest text-stone-600 mt-1 hindi-text">सत्यमेव जयते</div>
+          </div>
+
+          <div id="o-default-content" class="letter-content">
+            <!-- Top Header with Emblem & Title -->
+            <div class="flex items-center justify-center gap-4 mb-3">
+              <div class="w-16 h-14 shrink-0 flex items-center justify-center rounded-lg bg-amber-50/80 border border-amber-300/80 p-1">
+                <img
+                  id="o-header-logo"
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png"
+                  alt="State Emblem Logo"
+                  class="w-full h-full object-contain"
+                  onerror="this.style.display='none'; document.getElementById('o-header-logo-fallback').classList.remove('hidden');"
+                />
+                <svg id="o-header-logo-fallback" viewBox="0 0 80 70" class="hidden w-14 h-12" aria-hidden="true">
+                  <circle cx="40" cy="24" r="10" fill="#d97706" />
+                  <circle cx="22" cy="30" r="7" fill="#b45309" />
+                  <circle cx="58" cy="30" r="7" fill="#b45309" />
+                  <rect x="25" y="36" width="30" height="18" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2" />
+                  <rect x="18" y="54" width="44" height="8" rx="2" fill="#92400e" />
+                  <text x="40" y="61" text-anchor="middle" font-size="5.5" font-weight="700" fill="#ffffff">KERALA</text>
+                </svg>
+              </div>
+              <div class="text-center">
+                <h1 id="o-title" class="text-2xl font-extrabold tracking-wide text-blue-600 uppercase">KERALA STATE LOTTERIES</h1>
+                <p id="o-subtitle" class="text-sm font-medium text-slate-800 mt-0.5">Directorate of kerala State Lotteries</p>
+              </div>
+            </div>
+
+            <!-- Address & Contact Box -->
+            <div class="border border-slate-500 rounded-md px-3.5 py-2 flex justify-between items-start gap-6 text-xs leading-snug mb-3 bg-white/35">
+              <div>
+                <div class="font-bold text-slate-900">Address:-</div>
+                <div id="o-address" class="whitespace-pre-line text-slate-800">1st Floor, Vikas Bhavan,
+Brigadier Rd, University of Kerala
+Thiruvananthapuram, Kerala 695033</div>
+              </div>
+              <div class="text-left min-w-[205px]">
+                <div><span class="font-semibold text-slate-900">Email:</span> <span id="o-email">Kl9014092@gmail.com</span></div>
+                <div class="mt-0.5"><span class="font-semibold text-slate-900">Helpline No:</span> <span id="o-helpline">+919695955273</span></div>
+              </div>
+            </div>
+
+            <!-- Letter Title & Barcode Box -->
+            <div class="flex items-center justify-between gap-4 mb-3">
+              <div class="text-xl font-bold text-blue-600 pt-1">Lottery Registration Letter</div>
+              <div class="border border-slate-500 bg-white px-3.5 py-1.5 text-center w-48">
+                <svg viewBox="0 0 180 46" class="w-full h-9" aria-hidden="true">
+                  <rect x="6" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="12" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="17" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="25" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="30" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="38" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="43" y="2" width="4.5" height="42" fill="#111827" />
+                  <rect x="52" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="57" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="64" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="69" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="78" y="2" width="2.5" height="42" fill="#111827" />
+                  <rect x="84" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="92" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="97" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="106" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="111" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="119" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="124" y="2" width="4.5" height="42" fill="#111827" />
+                  <rect x="133" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="139" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="146" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="151" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="159" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="165" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="172" y="2" width="2" height="42" fill="#111827" />
+                </svg>
+                <div id="o-barcode" class="text-[11px] font-semibold tracking-widest text-slate-900">5 012345 678900</div>
+              </div>
+            </div>
+
+            <!-- Two-Column Details Grid -->
+            <div class="flex justify-between items-start text-[13px] mb-3.5">
+              <div class="space-y-1.5">
+                <div><span class="font-semibold">To:</span> <span id="o-to">Kerala Government lottery</span></div>
+                <div><span class="font-semibold">Ticket Number:</span> <span id="o-ticket">KL 172110</span></div>
+                <div><span class="font-semibold">Aadhar Number:</span> <span id="o-aadhar">XXXXXXXXXXXX</span></div>
+                <div><span class="font-semibold">Lottery Amount:</span> <span id="o-amount">₹ 12,00,000/-</span></div>
+                <div><span class="font-semibold">Registration Fee:</span> <span id="o-reg-fee">₹ 6,999/-</span></div>
+              </div>
+              <div class="space-y-1.5 w-60 pt-9">
+                <div><span class="font-semibold">Customer Name:</span> <span id="o-cust-name"></span></div>
+                <div><span class="font-semibold">Customer Account No:</span> <span id="o-cust-acc">6737</span></div>
+                <div><span class="font-semibold">Customer IFSC Code:</span> <span id="o-cust-ifsc">SBIN0075048</span></div>
+                <div><span class="font-semibold">Date:</span> <span id="o-date">24/11/2026</span></div>
+              </div>
+            </div>
+
+            <!-- English Message -->
+            <div class="mb-2.5">
+              <div id="o-sal-en" class="font-medium mb-0.5 salutation-one-line">respected Sir/Mam:</div>
+              <p id="o-msg-en" class="single-line-notice">There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.</p>
+            </div>
+
+            <!-- Tamil Message -->
+            <div class="mb-3 hindi-text">
+              <div id="o-sal-hi" class="font-semibold mb-0.5 salutation-one-line">மதிப்பிற்குரிய ஐயா/அம்மா,</div>
+              <p id="o-msg-hi" class="single-line-notice">கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.</p>
+            </div>
+
+            <!-- Pay At This Account + Circular Stamp -->
+            <div class="flex items-start justify-between gap-6 mb-3">
+              <div class="text-[13px] leading-snug">
+                <div class="font-bold mb-0.5">Pay At This Account:</div>
+                <div><span class="font-medium">Name:</span> <span id="o-pay-name">K MURWGESAN</span></div>
+                <div><span class="font-medium">A/C No:</span> <span id="o-pay-acc">XXXXXXXX6445</span></div>
+                <div><span class="font-medium">IFSC Code:</span> <span id="o-pay-ifsc">SBINXXX0548</span></div>
+              </div>
+
+              <div class="mr-12 flex flex-col items-center">
+                <svg id="o-default-stamp" viewBox="0 0 130 130" class="w-24 h-24 text-blue-700" aria-hidden="true">
+                  <circle cx="65" cy="65" r="56" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="3 2" />
+                  <circle cx="65" cy="65" r="42" fill="none" stroke="#1d4ed8" stroke-width="2" />
+                  <circle cx="65" cy="65" r="24" fill="none" stroke="#1d4ed8" stroke-width="1.5" />
+                  <text x="65" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8" letter-spacing="1">KERALA STATE</text>
+                  <text x="65" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8" letter-spacing="1">LOTTERY WINNER</text>
+                  <text x="65" y="68" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1d4ed8">LOTTERY</text>
+                </svg>
+                <div id="o-refundable" class="text-sm font-bold text-slate-900 mt-1 text-center">Refundable amount 6,000</div>
+              </div>
+            </div>
+
+            <!-- Red Divider -->
+            <div>
+              <hr class="border-t-2 border-red-500" />
+            </div>
+          </div>
+
+          <!-- Notes Section -->
+          <div id="o-default-notes" class="letter-content text-xs leading-snug pt-1">
+            <div class="font-bold text-red-600 text-sm mb-1">Note :-</div>
+            <div class="text-red-600 space-y-0.5 pl-4">
+              <div id="o-note-1">1. Registration fee is applicable by Kerala Govt for prize money above Rs. 4 lakh.</div>
+              <div id="o-note-2">2. No charge are deducted from the prize money.</div>
+              <div id="o-note-3">3. Registration charge cash deposit are not allowed.</div>
+            </div>
+          </div>
+
+          <!-- Freeform Text Overlays on Top of Uploaded Photo/PDF or Sheet -->
+          <div id="o-custom-text-layer" class="custom-text-overlay-layer"></div>
+
+        </div>
+      </div>
     </div>
   </div>
 
-  <header>
-    <div class="brand">
-      <h1>◆ Kerala LOTTERY — DOC STUDIO</h1>
-      <div class="brand-actions">
-        <span class="tag">OFFICIAL</span>
-        <button type="button" class="logout-btn" id="logoutBtn" style="display:none;">Logout</button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <div class="notice">Official document generator for Kerala Lottery records. A watermark remains on exported PDFs.</div>
-
-    <div class="card no-print">
-      <h2>1. Select Document Type</h2>
-      <div class="tabs" id="tabs">
-        <button class="active" data-type="reg">Registration Certificate (Official)</button>
-        <button data-type="gst">GST Sale</button>
-        <button data-type="noc">NOC Letter (Official)</button>
-        <button data-type="tds">TDS Charge Summary (Official)</button>
-        <button data-type="rbi">RBI Clearance Note (Official)</button>
-        <button data-type="receipt">Payment Receipt</button>
-        <button data-type="invoice">Business Invoice</button>
-        <button data-type="estimate">Service Estimate</button>
-        <button data-type="ack">Application Acknowledgment</button>
-      </div>
-    </div>
-
-    <div class="card no-print">
-      <h2>2. Enter Details</h2>
-      <div class="grid" id="defaultFields">
-        <div class="field"><label>Business / Organization Name</label><input id="business" value="Kerala Lottery (Official)"></div>
-        <div class="field"><label>Contact / Email</label><input id="contact" placeholder="Phone number or email"></div>
-        <div class="field"><label>Registration Fee / Registration Fees</label><input id="regFee" placeholder="Registration fees"></div>
-        <div class="field"><label>Customer / Recipient Name</label><input id="customer" placeholder="Customer name"></div>
-        <div class="field"><label>Document Number</label><input id="number" placeholder="e.g. KL-001"></div>
-        <div class="field"><label>Issue Date</label><input id="issueDate" type="date"></div>
-        <div class="field"><label>Amount (₹)</label><input id="amount" type="number" min="0" step=".01" placeholder="0.00"></div>
-        <div class="field"><label>Account Holder Name</label><input id="accountHolder" placeholder="Enter account holder name"></div>
-        <div class="field"><label>Bank Name</label><input id="bankName" placeholder="e.g. State Bank of India"></div>
-        <div class="field"><label>Account Number</label><input id="accountNumber" placeholder="Enter account number"></div>
-        <div class="field"><label>IFSC Code</label><input id="ifscCode" placeholder="e.g. SBIN0000123"></div>
-        <div class="field full"><label>Service / Description</label><textarea id="description" placeholder="Details of entry or record"></textarea></div>
-        <div class="field full"><label>Additional Notes</label><textarea id="notes" placeholder="Optional notes"></textarea></div>
-      </div>
-
-      <div class="grid" id="gstSaleFields" style="display:none">
-        <div class="field"><label>Name</label><input id="gstCustomer" placeholder="Enter name"></div>
-        <div class="field"><label>Date</label><input id="gstDate" type="date"></div>
-        <div class="field"><label>Amount (₹)</label><input id="gstAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
-        <div class="field"><label>GST Rate / Charge (%)</label><input id="gstRate" type="number" min="0" max="100" step="0.01" value="18" placeholder="e.g. 18"></div>
-        <div class="field"><label>Account Holder Name</label><input id="gstHolder" placeholder="Account holder name"></div>
-        <div class="field"><label>Bank Name</label><input id="gstBank" placeholder="Bank name"></div>
-        <div class="field"><label>Account Number</label><input id="gstAccNo" placeholder="Account number"></div>
-        <div class="field full"><label>IFSC Code</label><input id="gstIfsc" placeholder="IFSC code"></div>
-      </div>
-
-      <div class="grid" id="tdsSaleFields" style="display:none">
-        <div class="field"><label>Customer Name</label><input id="tdsCustomer" placeholder="Enter customer name"></div>
-        <div class="field"><label>Registration Date</label><input id="tdsRegDate" type="date"></div>
-        <div class="field"><label>Total Winning Amount (₹)</label><input id="tdsWinningAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
-        <div class="field"><label>TDS Rate (%)</label><input id="tdsRate" type="number" min="0" max="100" step="0.01" value="30" placeholder="e.g. 30"></div>
-        <div class="field"><label>TDS Amount (₹)</label><input id="tdsAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
-        <div class="field"><label>Net Payout Amount (₹)</label><input id="tdsNetPayout" type="number" min="0" step="0.01" placeholder="0.00"></div>
-      </div>
-
-      <div class="actions" style="margin-top:14px">
-        <button type="button" class="primary" id="preview">Update Preview</button>
-        <button type="button" class="secondary" id="download">Download / Save PDF</button>
-      </div>
-      <p class="small">A print window will open for PDF export. Choose “Save as PDF” there.</p>
-    </div>
-
-    <section id="paper">
-      <div class="paperhead">
-        <h2 id="docTitle">REGISTRATION CERTIFICATE — OFFICIAL</h2>
-        <p id="bizOut">Kerala Lottery (Official)</p>
-        <p id="contactOut"></p>
-        <p><b>OFFICIAL DOCUMENT</b></p>
-      </div>
-      <div class="meta">
-        <span id="issueDateOut">Issue Date: —</span>
-        <span id="numOut">Document No.: —</span>
-      </div>
-      <div class="paperbody">
-        <p><b>Prepared for:</b> <span id="customerOut">—</span></p>
-        <h3>Details</h3>
-        <p id="descOut">—</p>
-        <table>
-          <tr><th>Description</th><th>Amount</th></tr>
-          <tr><td id="itemOut">Service / Payment</td><td id="amountOut">₹0.00</td></tr>
-          <tr><td>Registration Fees</td><td id="regFeeOut">—</td></tr>
-          <tr><th>Total</th><th id="totalOut">₹0.00</th></tr>
-        </table>
-        <div class="bank-box">
-          <b>Bank Details:</b><br>
-          Account Holder Name: <span id="accountHolderOut">—</span><br>
-          Bank Name: <span id="bankNameOut">—</span><br>
-          Account Number: <span id="accountNumberOut">—</span><br>
-          IFSC Code: <span id="ifscCodeOut">—</span>
-        </div>
-        <p><b>Additional Notes:</b> <span id="notesOut">—</span></p>
-        <div class="sign-row">
-          <div class="sign-box">
-            <div class="sig-script">Kundan</div>
-            <div class="sig-label">Authorized Signatory (Official)</div>
-          </div>
-        </div>
-      </div>
-      <div class="foot">Official registration record generated from Document Studio.</div>
-    </section>
-
-    <section id="letterPrintView" aria-hidden="true">
-      <svg class="watermark-emblem" viewBox="0 0 260 280" aria-hidden="true">
-        <circle cx="130" cy="68" r="26" fill="#3a3a3a"/>
-        <circle cx="94" cy="86" r="20" fill="#3a3a3a"/>
-        <circle cx="166" cy="86" r="20" fill="#3a3a3a"/>
-        <ellipse cx="130" cy="82" rx="12" ry="9" fill="#525252"/>
-        <ellipse cx="86" cy="96" rx="10" ry="7" fill="#525252"/>
-        <ellipse cx="174" cy="96" rx="10" ry="7" fill="#525252"/>
-        <path d="M76 112 Q130 98 184 112 L174 148 L86 148 Z" fill="#3a3a3a"/>
-        <rect x="68" y="152" width="124" height="28" rx="4" fill="#3a3a3a"/>
-        <circle cx="130" cy="166" r="10" fill="#fff5e9"/>
-        <circle cx="130" cy="166" r="8" fill="none" stroke="#3a3a3a" stroke-width="1.4"/>
-        <circle cx="130" cy="166" r="2.2" fill="#3a3a3a"/>
-        <line x1="130" y1="158" x2="130" y2="174" stroke="#3a3a3a" stroke-width="1"/>
-        <line x1="122" y1="166" x2="138" y2="166" stroke="#3a3a3a" stroke-width="1"/>
-        <line x1="124.3" y1="160.3" x2="135.7" y2="171.7" stroke="#3a3a3a" stroke-width="1"/>
-        <line x1="135.7" y1="160.3" x2="124.3" y2="171.7" stroke="#3a3a3a" stroke-width="1"/>
-        <path d="M56 184 L204 184 L182 232 L78 232 Z" fill="#3a3a3a"/>
-      </svg>
-      <div class="header">
-        <div class="kerala-coin-logo" aria-label="Kerala coin emblem with two elephants">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill="#f7e6b5" stroke="#8a6216" stroke-width="3.5"/>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="#b38424" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <path d="M16 64 L16 50 Q16 42 25 42 L34 42 Q40 35 46 39 Q49 42 47 47 L45 53 Q48 59 45 64 L40 64 L40 68 L35 68 L35 58 L30 58 L30 68 L25 68 L25 58 L21 58 L21 68 Z" fill="#5c3d0c"/>
-            <ellipse cx="33" cy="49" rx="6.5" ry="7.5" fill="#4a3008"/>
-            <path d="M46 45 Q51 51 48 59" fill="none" stroke="#fffdf5" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M84 64 L84 50 Q84 42 75 42 L66 42 Q60 35 54 39 Q51 42 53 47 L55 53 Q52 59 55 64 L60 64 L60 68 L65 68 L65 58 L70 58 L70 68 L75 68 L75 58 L79 58 L79 68 Z" fill="#5c3d0c"/>
-            <ellipse cx="67" cy="49" rx="6.5" ry="7.5" fill="#4a3008"/>
-            <path d="M54 45 Q49 51 52 59" fill="none" stroke="#fffdf5" stroke-width="1.7" stroke-linecap="round"/>
-            <circle cx="50" cy="56" r="4.5" fill="#9c2b2b"/>
-            <text x="50" y="84" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#5c3d0c">KERALA</text>
-          </svg>
-        </div>
-        <h2>LOTTERY REGISTRATION</h2>
-        <p>Registration Letter – Official Document</p>
-        <div class="official-label">OFFICIAL REGISTRATION LETTER</div>
-      </div>
-      <div class="address">
-        <div id="lv_addr"></div>
-        <div id="lv_contact"></div>
-      </div>
-      <div class="letter-title-row">
-        <h3>Lottery Registration Letter</h3>
-        <div class="barcode-box" title="Scan to view PDF details">
-          <canvas id="lv_qr" width="156" height="156"></canvas>
-          <div class="barcode-caption">SCAN DETAILS</div>
-        </div>
-      </div>
-      <div class="details">
-        <div id="lv_left"></div>
-        <div id="lv_right"></div>
-      </div>
-      <div class="description">
-        <p><b>Respected Sir/Madam:</b></p>
-        <p>There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount..</p>
-        <p>Please verify all ticket, account, and reference details before proceeding.</p>
-      </div>
-      <div class="account" id="lv_account"></div>
-      <div class="stamp" aria-label="Kerala State lottery permission granted">
-        <svg viewBox="0 0 120 120">
-          <defs>
-            <path id="sealArc" d="M 16,60 A 44,44 0 1,1 104,60 A 44,44 0 1,1 16,60" />
-          </defs>
-          <circle cx="60" cy="60" r="54" fill="none" stroke="#1d5bbf" stroke-width="3" />
-          <circle cx="60" cy="60" r="48" fill="none" stroke="#1d5bbf" stroke-width="1.2" stroke-dasharray="3 2" />
-          <text fill="#1d5bbf" font-size="8.4" font-weight="bold" letter-spacing="1.4">
-            <textPath href="#sealArc" startOffset="50%" text-anchor="middle"> Kerala state lottery• Kerala state lottery• </textPath>
-          </text>
-          <text x="60" y="57" text-anchor="middle" fill="#1d5bbf" font-size="9.5" font-weight="bold">Kerala</text>
-          <text x="60" y="69" text-anchor="middle" fill="#1d5bbf" font-size="8.5" font-weight="bold">Lottery</text>
-        </svg>
-      </div>
-      <div class="refund" id="lv_notes"></div>
-      <div class="note">
-        <b>Note :-</b><br>
-        1. Official registration record.<br>
-        2. Keep this document for reference.<br>
-        3. Verify details with the issuing desk if needed.
-      </div>
-    </section>
-
-    <section id="gstCertPrintView" aria-hidden="true">
-      <div class="cert-head">
-        <h2>GST SALE CERTIFICATE</h2>
-        <p>Official GST Sale Record — Document Studio</p>
-      </div>
-      <div class="cert-meta">
-        <span><b>Name:</b> <span id="cert_name">—</span></span>
-        <span><b>Date:</b> <span id="cert_date">—</span></span>
-      </div>
-      <table class="gst-table">
-        <tr><th>Base Amount</th><td id="cert_amount">₹0.00</td></tr>
-        <tr><th>GST Rate / Charge</th><td id="cert_rate">0%</td></tr>
-        <tr><th>GST Charge Amount</th><td id="cert_gst_charge">₹0.00</td></tr>
-        <tr><th>Total Amount (Incl. GST)</th><th id="cert_total">₹0.00</th></tr>
-      </table>
-      <div class="cert-bank">
-        <b>Bank Details</b><br>
-        Account Holder Name: <span id="cert_holder">—</span><br>
-        Bank Name: <span id="cert_bank">—</span><br>
-        Account Number: <span id="cert_acc">—</span><br>
-        IFSC Code: <span id="cert_ifsc">—</span>
-      </div>
-      <div class="cert-foot">
-        <span>System-generated GST Sale Certificate</span>
-        <span>Authorized Signatory: <b>Kundan</b></span>
-      </div>
-    </section>
-
-    <section id="tdsCertPrintView" aria-hidden="true">
-      <div class="cert-head">
-        <h2>TDS DEDUCTION CERTIFICATE</h2>
-        <p>Official TDS Charge Summary — Document Studio</p>
-      </div>
-      <div class="cert-meta">
-        <span><b>Customer Name:</b> <span id="tds_cert_name">—</span></span>
-        <span><b>Registration Date:</b> <span id="tds_cert_date">—</span></span>
-      </div>
-      <table class="tds-table">
-        <tr><th>Total Winning Amount</th><td id="tds_cert_winning">₹0.00</td></tr>
-        <tr><th>TDS Rate</th><td id="tds_cert_rate">0%</td></tr>
-        <tr><th>TDS Amount</th><td id="tds_cert_amount">₹0.00</td></tr>
-        <tr><th>Net Payout Amount</th><th id="tds_cert_net">₹0.00</th></tr>
-      </table>
-      <div class="cert-note">
-        This certificate records the Tax Deducted at Source (TDS) summary for the winning payout as of the registration date shown above.
-      </div>
-      <div class="cert-foot">
-        <span>System-generated TDS Certificate</span>
-        <span>Authorized Signatory: <b>Kundan</b></span>
-      </div>
-    </section>
-  </main>
-
   <script>
-    const $ = id => document.getElementById(id);
-    const AUTH_KEY = 'kl_studio_auth_v1';
-    const LOGIN_USER = 'bihar';
-    const LOGIN_PASS = 'bihar@00';
-    let type = 'reg';
-    let manualTdsOverride = false;
-    let manualNetOverride = false;
+    /**
+     * Maps each input control ID to its corresponding output element ID on the letter sheet.
+     */
+    const fieldPairs = [
+      ["f-title", "o-title"],
+      ["f-subtitle", "o-subtitle"],
+      ["f-address", "o-address"],
+      ["f-email", "o-email"],
+      ["f-helpline", "o-helpline"],
+      ["f-barcode", "o-barcode"],
+      ["f-to", "o-to"],
+      ["f-cust-name", "o-cust-name"],
+      ["f-ticket", "o-ticket"],
+      ["f-cust-acc", "o-cust-acc"],
+      ["f-aadhar", "o-aadhar"],
+      ["f-cust-ifsc", "o-cust-ifsc"],
+      ["f-amount", "o-amount"],
+      ["f-date", "o-date"],
+      ["f-reg-fee", "o-reg-fee"],
+      ["f-sal-en", "o-sal-en"],
+      ["f-msg-en", "o-msg-en"],
+      ["f-sal-hi", "o-sal-hi"],
+      ["f-msg-hi", "o-msg-hi"],
+      ["f-pay-name", "o-pay-name"],
+      ["f-pay-acc", "o-pay-acc"],
+      ["f-pay-ifsc", "o-pay-ifsc"],
+      ["f-refundable", "o-refundable"],
+      ["f-note-1", "o-note-1"],
+      ["f-note-2", "o-note-2"],
+      ["f-note-3", "o-note-3"]
+    ];
 
-    const titles = {
-      reg: 'REGISTRATION CERTIFICATE — OFFICIAL',
-      gst: 'GST SALE CERTIFICATE — OFFICIAL',
-      noc: 'NOC LETTER — OFFICIAL',
-      tds: 'TDS DEDUCTION CERTIFICATE — OFFICIAL',
-      rbi: 'RBI CLEARANCE NOTE — OFFICIAL',
-      receipt: 'PAYMENT RECEIPT — OFFICIAL',
-      invoice: 'BUSINESS INVOICE — OFFICIAL',
-      estimate: 'SERVICE ESTIMATE — OFFICIAL',
-      ack: 'APPLICATION ACKNOWLEDGMENT — OFFICIAL'
-    };
+    const defaultValues = {};
+    let overlayItems = [];
+    let selectedOverlayId = null;
+    let lastUploadedPdfBuffer = null;
+    let draggingRefundableId = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
 
-    const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    const inr = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
-    const formatRegFee = () => {
-      const raw = $('regFee').value.trim();
-      if (!raw) return '—';
-      return isNaN(Number(raw)) ? raw : inr(raw);
-    };
-
-    function setLoggedIn(state) {
-      $('loginModal').style.display = state ? 'none' : 'flex';
-      $('logoutBtn').style.display = state ? 'inline-block' : 'none';
-      const mainEl = document.querySelector('main');
-      mainEl.style.filter = state ? 'none' : 'blur(6px)';
-      mainEl.style.pointerEvents = state ? 'auto' : 'none';
-      mainEl.setAttribute('aria-hidden', state ? 'false' : 'true');
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    function attemptLogin() {
-      const user = $('loginUser').value.trim();
-      const pass = $('loginPass').value;
-      if (user === LOGIN_USER && pass === LOGIN_PASS) {
-        localStorage.setItem(AUTH_KEY, JSON.stringify({ user, at: Date.now() }));
-        $('loginMsg').textContent = '';
-        $('loginPass').value = '';
-        setLoggedIn(true);
-      } else {
-        $('loginMsg').textContent = 'Galat username ya password.';
-      }
-    }
+    /**
+     * Extracts text content with coordinates from page 1 of the uploaded PDF
+     * and groups nearby items on the same horizontal line so editing is fast.
+     */
+    async function extractPdfTextBlocksFromBuffer(arrayBuffer) {
+      if (!window.pdfjsLib || !arrayBuffer) return;
 
-    $('loginBtn').addEventListener('click', attemptLogin);
-    $('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
-    $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
-    $('logoutBtn').addEventListener('click', () => {
-      localStorage.removeItem(AUTH_KEY);
-      setLoggedIn(false);
-    });
+      const bufferCopy = arrayBuffer.slice(0);
+      const pdfDoc = await window.pdfjsLib.getDocument({ data: bufferCopy }).promise;
+      const page = await pdfDoc.getPage(1);
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const scale = Math.min(794 / unscaledViewport.width, 1123 / unscaledViewport.height);
+      const viewport = page.getViewport({ scale });
+      const textContent = await page.getTextContent();
 
-    function drawDetailsBarcode(canvas, text) {
-      const ctx = canvas.getContext('2d');
-      const size = canvas.width;
-      const cells = 29;
-      const pad = 2;
-      const cellSize = size / (cells + pad * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, size, size);
-      const bytes = new TextEncoder().encode(text || 'OFFICIAL');
-      let hash = 2166136261;
-      for (let i = 0; i < bytes.length; i++) {
-        hash ^= bytes[i];
-        hash = Math.imul(hash, 16777619);
-      }
-      const grid = Array.from({ length: cells }, () => Array(cells).fill(0));
-      function drawFinder(r0, c0) {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const edge = r === 0 || r === 6 || c === 0 || c === 6;
-            const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            grid[r0 + r][c0 + c] = (edge || core) ? 1 : 0;
-          }
-        }
-      }
-      drawFinder(0, 0);
-      drawFinder(0, cells - 7);
-      drawFinder(cells - 7, 0);
-      for (let i = 8; i < cells - 8; i++) {
-        grid[6][i] = i % 2 === 0 ? 1 : 0;
-        grid[i][6] = i % 2 === 0 ? 1 : 0;
-      }
-      let bitIdx = 0;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
-          if (inFinder || r === 6 || c === 6) continue;
-          const b = bytes[bitIdx % bytes.length];
-          grid[r][c] = ((b >> (bitIdx % 8)) ^ ((hash >>> ((r + c) % 24)) & 1) ^ ((r * 13 + c * 7) & 1)) & 1;
-          bitIdx++;
-        }
-      }
-      ctx.fillStyle = '#111827';
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          if (grid[r][c]) {
-            ctx.fillRect(Math.floor((c + pad) * cellSize), Math.floor((r + pad) * cellSize), Math.ceil(cellSize), Math.ceil(cellSize));
-          }
-        }
-      }
-    }
+      const offsetX = Math.round((794 - viewport.width) / 2);
+      const offsetY = Math.round((1123 - viewport.height) / 2);
 
-    function applyModeUI() {
-      const isGst = type === 'gst';
-      const isTds = type === 'tds';
-      $('defaultFields').style.display = (!isGst && !isTds) ? 'grid' : 'none';
-      $('gstSaleFields').style.display = isGst ? 'grid' : 'none';
-      $('tdsSaleFields').style.display = isTds ? 'grid' : 'none';
-      const today = $('issueDate').value || new Date().toISOString().slice(0, 10);
-      if (isGst && !$('gstDate').value) $('gstDate').value = today;
-      if (isTds && !$('tdsRegDate').value) $('tdsRegDate').value = today;
-    }
+      const rawItems = [];
+      (textContent.items || []).forEach((txtItem) => {
+        const str = (txtItem.str || "").trim().replace(/\s+/g, " ");
+        if (!str) return;
 
-    function computeTdsValues() {
-      const winning = Number($('tdsWinningAmount').value || 0);
-      const rate = Number($('tdsRate').value || 0);
-      const calcTds = (winning * rate) / 100;
-      let tdsAmt = manualTdsOverride && $('tdsAmount').value !== '' ? Number($('tdsAmount').value || 0) : calcTds;
-      if (!manualTdsOverride) {
-        $('tdsAmount').value = winning || rate ? calcTds.toFixed(2) : '';
-        tdsAmt = calcTds;
-      }
-      const calcNet = Math.max(0, winning - tdsAmt);
-      let netAmt = manualNetOverride && $('tdsNetPayout').value !== '' ? Number($('tdsNetPayout').value || 0) : calcNet;
-      if (!manualNetOverride) {
-        $('tdsNetPayout').value = winning || tdsAmt ? calcNet.toFixed(2) : '';
-        netAmt = calcNet;
-      }
-      return { winning, rate, tdsAmt, netAmt };
-    }
+        // PDF transform: [scaleX, skewY, skewX, scaleY, tx, ty]
+        const tx = txtItem.transform ? txtItem.transform[4] : 0;
+        const ty = txtItem.transform ? txtItem.transform[5] : 0;
+        const rawFontHeight = txtItem.transform ? Math.abs(txtItem.transform[3] || txtItem.transform[0] || 12) : 12;
 
-    function syncGstCertView() {
-      const baseAmt = Number($('gstAmount').value || 0);
-      const rate = Number($('gstRate').value || 0);
-      const gstCharge = (baseAmt * rate) / 100;
-      const totalAmt = baseAmt + gstCharge;
-      $('cert_name').textContent = $('gstCustomer').value || '—';
-      $('cert_date').textContent = $('gstDate').value || '—';
-      $('cert_amount').textContent = inr(baseAmt);
-      $('cert_rate').textContent = rate + '%';
-      $('cert_gst_charge').textContent = inr(gstCharge);
-      $('cert_total').textContent = inr(totalAmt);
-      $('cert_holder').textContent = $('gstHolder').value || '—';
-      $('cert_bank').textContent = $('gstBank').value || '—';
-      $('cert_acc').textContent = $('gstAccNo').value || '—';
-      $('cert_ifsc').textContent = $('gstIfsc').value || '—';
-    }
+        const mappedX = tx * scale;
+        const mappedY = viewport.height - ty * scale;
+        const fontSizePx = Math.max(10, Math.min(36, Math.round(rawFontHeight * scale)));
 
-    function syncTdsCertView() {
-      const { winning, rate, tdsAmt, netAmt } = computeTdsValues();
-      $('tds_cert_name').textContent = $('tdsCustomer').value || '—';
-      $('tds_cert_date').textContent = $('tdsRegDate').value || '—';
-      $('tds_cert_winning').textContent = inr(winning);
-      $('tds_cert_rate').textContent = rate + '%';
-      $('tds_cert_amount').textContent = inr(tdsAmt);
-      $('tds_cert_net').textContent = inr(netAmt);
-    }
+        const xPx = Math.max(0, Math.min(740, Math.round(offsetX + mappedX)));
+        const yPx = Math.max(0, Math.min(1080, Math.round(offsetY + mappedY - fontSizePx * 0.85)));
 
-    function update() {
-      applyModeUI();
-      if (type === 'gst') {
-        syncGstCertView();
-        $('docTitle').textContent = titles.gst;
-        $('customerOut').textContent = $('gstCustomer').value || '—';
-        $('issueDateOut').textContent = 'Issue Date: ' + ($('gstDate').value || '—');
-        const baseAmt = Number($('gstAmount').value || 0);
-        const rate = Number($('gstRate').value || 0);
-        $('amountOut').textContent = inr(baseAmt);
-        $('regFeeOut').textContent = '—';
-        $('totalOut').textContent = inr(baseAmt + (baseAmt * rate) / 100);
-        $('accountHolderOut').textContent = $('gstHolder').value || '—';
-        $('bankNameOut').textContent = $('gstBank').value || '—';
-        $('accountNumberOut').textContent = $('gstAccNo').value || '—';
-        $('ifscCodeOut').textContent = $('gstIfsc').value || '—';
-        return;
-      }
-      if (type === 'tds') {
-        syncTdsCertView();
-        const { winning, netAmt } = computeTdsValues();
-        $('docTitle').textContent = titles.tds;
-        $('customerOut').textContent = $('tdsCustomer').value || '—';
-        $('issueDateOut').textContent = 'Registration Date: ' + ($('tdsRegDate').value || '—');
-        $('amountOut').textContent = inr(winning);
-        $('regFeeOut').textContent = '—';
-        $('totalOut').textContent = inr(netAmt);
-        return;
-      }
-      $('docTitle').textContent = titles[type];
-      $('bizOut').textContent = $('business').value || '—';
-      $('contactOut').textContent = $('contact').value;
-      $('customerOut').textContent = $('customer').value || '—';
-      $('numOut').textContent = 'Document No.: ' + ($('number').value || '—');
-      $('issueDateOut').textContent = 'Issue Date: ' + ($('issueDate').value || '—');
-      $('descOut').textContent = $('description').value || '—';
-      $('itemOut').textContent = $('description').value || 'Service / Payment';
-      const formattedAmount = inr($('amount').value);
-      $('amountOut').textContent = formattedAmount;
-      $('regFeeOut').textContent = formatRegFee();
-      $('totalOut').textContent = formattedAmount;
-      $('accountHolderOut').textContent = $('accountHolder').value || '—';
-      $('bankNameOut').textContent = $('bankName').value || '—';
-      $('accountNumberOut').textContent = $('accountNumber').value || '—';
-      $('ifscCodeOut').textContent = $('ifscCode').value || '—';
-      $('notesOut').textContent = $('notes').value || '—';
-    }
-
-    function syncLetterPrintView() {
-      const biz = $('business').value || 'Official Office Address';
-      const contact = $('contact').value || 'official@example.com / 0000000000';
-      const customer = $('customer').value || 'OFFICIAL RECIPIENT';
-      const docNo = $('number').value || 'KL-001';
-      const dateVal = $('issueDate').value || '—';
-      const desc = $('description').value || 'Official registration entry';
-      const notes = $('notes').value || 'Official Registration Details';
-      const accHolder = $('accountHolder').value || '—';
-      const bankName = $('bankName').value || '—';
-      const accNo = $('accountNumber').value || '—';
-      const ifsc = $('ifscCode').value || '—';
-      const amt = inr($('amount').value);
-      const regFee = formatRegFee();
-      $('lv_addr').innerHTML = `<b>Address:-</b><br>${escapeHtml(biz)}<br>${escapeHtml(desc)}`;
-      $('lv_contact').innerHTML = `<b>Contact:</b> ${escapeHtml(contact)}`;
-      $('lv_left').innerHTML = `<b>To:</b> ${escapeHtml(customer)}<br><b>Document No.:</b> ${escapeHtml(docNo)}<br><b>Amount:</b> ${escapeHtml(amt)}<br><b>Registration Fees:</b> ${escapeHtml(regFee)}<br><b>Type:</b> ${escapeHtml(titles[type])}`;
-      $('lv_right').innerHTML = `<b>Customer Name:</b> ${escapeHtml(customer)}<br><b>Account No.:</b> ${escapeHtml(accNo)}<br><b>IFSC Code:</b> ${escapeHtml(ifsc)}<br><b>Date:</b> ${escapeHtml(dateVal)}`;
-      $('lv_account').innerHTML = `<b>Account Details:</b><br>Name: ${escapeHtml(accHolder)}<br>Bank: ${escapeHtml(bankName)}<br>A/C No: ${escapeHtml(accNo)}<br>IFSC Code: ${escapeHtml(ifsc)}`;
-      $('lv_notes').textContent = notes;
-      const payload = [
-        `Doc: ${titles[type]}`, `No: ${docNo}`, `Date: ${dateVal}`, `Org: ${biz}`,
-        `Contact: ${contact}`, `Customer: ${customer}`, `Amount: ${amt}`, `Reg Fee: ${regFee}`,
-        `Holder: ${accHolder}`, `Bank: ${bankName}`, `A/C: ${accNo}`, `IFSC: ${ifsc}`,
-        `Desc: ${desc}`, `Notes: ${notes}`
-      ].join(' | ');
-      drawDetailsBarcode($('lv_qr'), payload);
-    }
-
-    $('tdsWinningAmount').addEventListener('input', () => { manualTdsOverride = false; manualNetOverride = false; update(); });
-    $('tdsRate').addEventListener('input', () => { manualTdsOverride = false; manualNetOverride = false; update(); });
-    $('tdsAmount').addEventListener('input', () => { manualTdsOverride = true; manualNetOverride = false; update(); });
-    $('tdsNetPayout').addEventListener('input', () => { manualNetOverride = true; update(); });
-
-    document.querySelectorAll('#tabs button').forEach(b => {
-      b.addEventListener('click', () => {
-        type = b.dataset.type;
-        document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
-        update();
+        rawItems.push({
+          text: str,
+          fontSize: fontSizePx,
+          color: "#111827",
+          x: xPx,
+          y: yPx
+        });
       });
-    });
 
-    document.querySelectorAll('input,textarea').forEach(e => {
-      if (!['tdsWinningAmount','tdsRate','tdsAmount','tdsNetPayout','loginUser','loginPass'].includes(e.id)) {
-        e.addEventListener('input', update);
+      // Sort top-to-bottom, then left-to-right
+      rawItems.sort((a, b) => {
+        if (Math.abs(a.y - b.y) > 8) return a.y - b.y;
+        return a.x - b.x;
+      });
+
+      // Group items that lie on the same line and are close horizontally
+      const groupedLines = [];
+      rawItems.forEach((item) => {
+        const lastLine = groupedLines[groupedLines.length - 1];
+        const sameLine = lastLine && Math.abs(lastLine.y - item.y) <= Math.max(12, Math.round(lastLine.fontSize * 0.9));
+        const reasonableGap = lastLine && (item.x - lastLine._endX) <= 180 && item.x >= lastLine.x - 15;
+
+        if (sameLine && reasonableGap) {
+          const needsSpace = !lastLine.text.endsWith(" ") && !item.text.startsWith(" ");
+          lastLine.text += (needsSpace ? " " : "") + item.text;
+          lastLine._endX = Math.max(lastLine._endX, item.x + item.text.length * (item.fontSize * 0.48));
+        } else {
+          groupedLines.push({
+            id: `pdf_line_${Date.now()}_${groupedLines.length}`,
+            text: item.text,
+            fontSize: item.fontSize,
+            color: item.color,
+            x: item.x,
+            y: item.y,
+            _endX: item.x + item.text.length * (item.fontSize * 0.48)
+          });
+        }
+      });
+
+      const extracted = [];
+      const seenKeys = new Set();
+
+      groupedLines.forEach((line) => {
+        const cleanText = line.text.trim().replace(/\s+/g, " ");
+        if (!cleanText) return;
+
+        const dedupKey = `${Math.round(line.x / 8)}_${Math.round(line.y / 8)}_${cleanText.toLowerCase()}`;
+        if (seenKeys.has(dedupKey)) return;
+        seenKeys.add(dedupKey);
+
+        extracted.push({
+          id: line.id,
+          text: cleanText,
+          fontSize: line.fontSize,
+          color: line.color,
+          x: line.x,
+          y: line.y,
+          fromPdf: true
+        });
+      });
+
+      overlayItems = extracted;
+      selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+      renderOverlayItems();
+    }
+
+    async function extractPdfTextBlocks() {
+      if (!lastUploadedPdfBuffer) {
+        showToast("Pehle ek PDF file upload karein!");
+        return;
       }
-    });
+      try {
+        showToast("Extracting editable text from PDF...");
+        await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+        showToast("PDF text boxes ready! Edit ya Remove karein.");
+      } catch (e) {
+        showToast("PDF se text extract nahi ho saka.");
+      }
+    }
 
-    $('preview').addEventListener('click', update);
-    $('download').addEventListener('click', () => {
-      update();
-      document.body.classList.remove('print-gst', 'print-tds');
-      if (type === 'gst') {
-        syncGstCertView();
-        document.body.classList.add('print-gst');
-      } else if (type === 'tds') {
-        syncTdsCertView();
-        document.body.classList.add('print-tds');
+    /**
+     * When a PDF or Photo is uploaded, hides the built-in template elements so the
+     * uploaded file itself acts as the exact sheet; otherwise shows the built-in template.
+     */
+    function syncBaseTemplateVisibility(hasUploadedDoc) {
+      const sheet = document.getElementById("letter-sheet");
+      const wm = document.getElementById("o-default-watermark");
+      const content = document.getElementById("o-default-content");
+      const notes = document.getElementById("o-default-notes");
+
+      if (hasUploadedDoc) {
+        if (sheet) {
+          sheet.style.backgroundColor = "#ffffff";
+          sheet.style.border = "none";
+          sheet.style.padding = "0";
+        }
+        if (wm) wm.style.display = "none";
+        if (content) content.style.display = "none";
+        if (notes) notes.style.display = "none";
       } else {
-        syncLetterPrintView();
+        if (sheet) {
+          sheet.style.backgroundColor = "#fbf4e9";
+          sheet.style.border = "2.5px solid #ef4444";
+          sheet.style.padding = "18px 28px";
+        }
+        if (wm) wm.style.display = "";
+        if (content) content.style.display = "";
+        if (notes) notes.style.display = "";
       }
-      window.print();
-      setTimeout(() => document.body.classList.remove('print-gst', 'print-tds'), 400);
-    });
+    }
 
-    const today = new Date().toISOString().slice(0, 10);
-    $('issueDate').value = today;
-    $('gstDate').value = today;
-    $('tdsRegDate').value = today;
-    update();
-    syncLetterPrintView();
-    setLoggedIn(Boolean(localStorage.getItem(AUTH_KEY)));
+    function applyDocLayerModeAndOpacity() {
+      const layer = document.getElementById("o-doc-layer");
+      const opacityEl = document.getElementById("f-doc-opacity");
+      if (!layer || !opacityEl) return;
+
+      layer.style.zIndex = "2";
+      layer.style.opacity = opacityEl.value;
+    }
+
+    function renderOverlayItems() {
+      const layer = document.getElementById("o-custom-text-layer");
+      const listEl = document.getElementById("custom-text-list");
+      if (!layer || !listEl) return;
+
+      layer.innerHTML = "";
+      listEl.innerHTML = "";
+
+      overlayItems.forEach((item) => {
+        const isMovableRefundable = item.label === "Refundable Amount" || /refundable\s*amount/i.test(item.text || "");
+        const box = document.createElement("div");
+        box.id = `overlay-box-${item.id}`;
+        box.className = `placed-text-item hindi-text ${item.wrapText ? "wrapped-text" : ""} ${item.id === selectedOverlayId ? "selected" : ""}`;
+        box.style.left = `${item.x}px`;
+        box.style.top = `${item.y}px`;
+        box.style.fontSize = `${item.fontSize}px`;
+        box.style.color = item.color;
+        if (isMovableRefundable) {
+          box.style.cursor = "move";
+          box.style.touchAction = "none";
+        }
+        if (item.wrapText) {
+          box.style.maxWidth = `${Math.min(675, 750 - item.x)}px`;
+        }
+        box.textContent = item.text;
+
+        box.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          box.contentEditable = "true";
+          box.classList.add("editing");
+          box.focus();
+        });
+
+        box.addEventListener("blur", () => {
+          if (box.contentEditable === "true") {
+            box.contentEditable = "false";
+            box.classList.remove("editing");
+            item.text = box.textContent;
+            renderOverlayListOnly();
+          }
+        });
+
+        box.addEventListener("pointerdown", (e) => {
+          if (box.contentEditable === "true") return;
+          e.stopPropagation();
+          if (selectedOverlayId !== item.id) {
+            selectedOverlayId = item.id;
+            document.querySelectorAll(".placed-text-item").forEach((el) => el.classList.remove("selected"));
+            box.classList.add("selected");
+            renderOverlayListOnly();
+          }
+
+          if (isMovableRefundable) {
+            const scaleBox = document.getElementById("letter-scale-box");
+            const rect = scaleBox ? scaleBox.getBoundingClientRect() : null;
+            const currentScale = rect && rect.width ? rect.width / 794 : 1;
+            const pointerX = rect ? (e.clientX - rect.left) / currentScale : item.x;
+            const pointerY = rect ? (e.clientY - rect.top) / currentScale : item.y;
+            draggingRefundableId = item.id;
+            dragOffsetX = pointerX - item.x;
+            dragOffsetY = pointerY - item.y;
+          }
+        });
+
+        layer.appendChild(box);
+      });
+
+      renderOverlayListOnly();
+    }
+
+    function handleGlobalPointerMove(e) {
+      if (!draggingRefundableId) return;
+      const item = overlayItems.find((x) => x.id === draggingRefundableId);
+      const box = document.getElementById(`overlay-box-${draggingRefundableId}`);
+      const scaleBox = document.getElementById("letter-scale-box");
+      if (!item || !box || !scaleBox) return;
+
+      const rect = scaleBox.getBoundingClientRect();
+      const currentScale = rect.width ? rect.width / 794 : 1;
+      const rawX = (e.clientX - rect.left) / currentScale - dragOffsetX;
+      const rawY = (e.clientY - rect.top) / currentScale - dragOffsetY;
+
+      const maxX = Math.max(0, 794 - box.offsetWidth - 8);
+      const maxY = Math.max(0, 1123 - box.offsetHeight - 8);
+
+      item.x = Math.round(Math.max(0, Math.min(maxX, rawX)));
+      item.y = Math.round(Math.max(0, Math.min(maxY, rawY)));
+
+      box.style.left = `${item.x}px`;
+      box.style.top = `${item.y}px`;
+    }
+
+    function handleGlobalPointerUp() {
+      draggingRefundableId = null;
+    }
+
+    function renderOverlayListOnly() {
+      const listEl = document.getElementById("custom-text-list");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      overlayItems.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = `p-2 rounded-lg border text-xs space-y-1.5 ${
+          item.id === selectedOverlayId ? "border-blue-500 bg-blue-50/60" : "border-slate-200 bg-white"
+        }`;
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex items-center justify-between gap-2";
+
+        const titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "font-semibold text-left text-slate-800 truncate flex-1 cursor-pointer";
+        titleBtn.textContent = `Text #${index + 1}`;
+        titleBtn.onclick = () => {
+          selectedOverlayId = item.id;
+          document.querySelectorAll(".placed-text-item").forEach((el) => {
+            el.classList.toggle("selected", el.id === `overlay-box-${item.id}`);
+          });
+          renderOverlayListOnly();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer";
+        delBtn.textContent = "Remove";
+        delBtn.onclick = () => {
+          overlayItems = overlayItems.filter((x) => x.id !== item.id);
+          if (selectedOverlayId === item.id) {
+            selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+          }
+          renderOverlayItems();
+        };
+
+        topRow.appendChild(titleBtn);
+        topRow.appendChild(delBtn);
+
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.value = item.text;
+        textInput.className = "w-full px-2 py-1 text-xs border border-slate-300 rounded hindi-text";
+        textInput.onfocus = () => {
+          selectedOverlayId = item.id;
+          document.querySelectorAll(".placed-text-item").forEach((el) => {
+            el.classList.toggle("selected", el.id === `overlay-box-${item.id}`);
+          });
+        };
+        textInput.oninput = () => {
+          item.text = textInput.value;
+          const targetBox = document.getElementById(`overlay-box-${item.id}`);
+          if (targetBox) targetBox.textContent = item.text;
+        };
+
+        const styleRow = document.createElement("div");
+        styleRow.className = "flex items-center gap-2";
+
+        const sizeInput = document.createElement("input");
+        sizeInput.type = "number";
+        sizeInput.min = "10";
+        sizeInput.max = "64";
+        sizeInput.value = item.fontSize;
+        sizeInput.className = "w-16 px-1.5 py-0.5 text-xs border border-slate-300 rounded";
+        sizeInput.oninput = () => {
+          item.fontSize = Number(sizeInput.value) || 16;
+          const targetBox = document.getElementById(`overlay-box-${item.id}`);
+          if (targetBox) targetBox.style.fontSize = `${item.fontSize}px`;
+        };
+
+        const colorInput = document.createElement("input");
+        colorInput.type = "color";
+        colorInput.value = item.color;
+        colorInput.className = "w-8 h-6 p-0 border border-slate-300 rounded cursor-pointer";
+        colorInput.oninput = () => {
+          item.color = colorInput.value;
+          const targetBox = document.getElementById(`overlay-box-${item.id}`);
+          if (targetBox) targetBox.style.color = item.color;
+        };
+
+        styleRow.appendChild(sizeInput);
+        styleRow.appendChild(colorInput);
+
+        row.appendChild(topRow);
+        row.appendChild(textInput);
+        row.appendChild(styleRow);
+        listEl.appendChild(row);
+      });
+    }
+
+    function addCustomTextOverlay() {
+      const textarea = document.getElementById("f-new-text");
+      const sizeEl = document.getElementById("f-text-size");
+      const colorEl = document.getElementById("f-text-color");
+      const rawText = textarea ? textarea.value.trim() : "";
+
+      if (!rawText) {
+        showToast("Pehle text likhein!");
+        return;
+      }
+
+      const id = `txt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const offset = (overlayItems.length % 10) * 24;
+      overlayItems.push({
+        id,
+        text: rawText,
+        fontSize: Number(sizeEl?.value) || 16,
+        color: colorEl?.value || "#111827",
+        x: 60 + offset,
+        y: 120 + offset
+      });
+      selectedOverlayId = id;
+      if (textarea) textarea.value = "";
+      renderOverlayItems();
+      showToast("Text added! Double-click ya list se edit karein.");
+    }
+
+    function insertPresetLetterFields() {
+      const presets = [
+        { label: "Address Header", text: "Address:-", x: 56, y: 120 },
+        { label: "Address Line 1", text: "1st Floor, Vikas Bhavan,", x: 56, y: 138 },
+        { label: "Address Line 2", text: "Brigadier Rd, University of Kerala", x: 56, y: 156 },
+        { label: "Address Line 3", text: "Thiruvananthapuram, Kerala 695033", x: 56, y: 174 },
+        { label: "Email", text: "Email: Kl9014092@gmail.com", x: 520, y: 152 },
+        { label: "Helpline No", text: "Helpline No: +919695955273", x: 520, y: 174 },
+        { label: "Ticket Number", text: "Ticket Number: KL 172110", x: 64, y: 392 },
+        { label: "Customer Name", text: "Customer Name: ", x: 526, y: 402 },
+        { label: "Aadhar Number", text: "Aadhar Number: XXXXXXXXXXXX", x: 64, y: 424 },
+        { label: "Account No", text: "Customer Account No: 6737", x: 526, y: 434 },
+        { label: "Lottery Amount", text: "Lottery Amount: ₹ 12,00,000/-", x: 64, y: 456 },
+        { label: "IFSC Code", text: "Customer IFSC Code: SBIN0075048", x: 526, y: 466 },
+        { label: "Registration Fee", text: "Registration Fee: ₹ 6,999/-", x: 64, y: 488 },
+        { label: "Date", text: "Date: 24/11/2026", x: 526, y: 498 },
+        { label: "English Sir/Mam", text: "respected Sir/Mam:", x: 64, y: 530, singleLine: true },
+        { label: "English Message", text: "There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.", x: 64, y: 552, wrapText: true },
+        { label: "Tamil Salutation", text: "மதிப்பிற்குரிய ஐயா/அம்மா,", x: 64, y: 616, singleLine: true },
+        { label: "Tamil Message", text: "கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.", x: 64, y: 638, wrapText: true },
+        { label: "Pay At This Account", text: "Pay At This Account:", x: 64, y: 744 },
+        { label: "Pay Name", text: "Name: K MURWGESAN", x: 64, y: 766 },
+        { label: "Pay A/C No", text: "A/C No: XXXXXXXX6445", x: 64, y: 790 },
+        { label: "Pay IFSC Code", text: "IFSC Code: SBINXXX0548", x: 64, y: 814 },
+        { label: "Refundable Amount", text: "Refundable amount 6,000", x: 540, y: 868 },
+        { label: "Note Heading", text: "Note :-", x: 56, y: 1020, noteHeading: true },
+        { label: "Note 1", text: "1. Registration fee is applicable by Kerala Govt for prize money above Rs. 4 lakh.", x: 80, y: 1042, noteItem: true },
+        { label: "Note 2", text: "2. No charge are deducted from the prize money.", x: 80, y: 1062, noteItem: true },
+        { label: "Note 3", text: "3. Registration charge cash deposit are not allowed.", x: 80, y: 1082, noteItem: true }
+      ];
+
+      const payNameVal = (document.getElementById("f-pay-name")?.value || "K MURWGESAN").trim();
+      const payAccVal = (document.getElementById("f-pay-acc")?.value || "XXXXXXXX6445").trim();
+      const payIfscVal = (document.getElementById("f-pay-ifsc")?.value || "SBINXXX0548").trim();
+
+      presets.forEach((p) => {
+        if (p.label === "Pay Name") p.text = `Name: ${payNameVal}`;
+        if (p.label === "Pay A/C No") p.text = `A/C No: ${payAccVal}`;
+        if (p.label === "Pay IFSC Code") p.text = `IFSC Code: ${payIfscVal}`;
+        if (p.label === "Refundable Amount") {
+          p.x = 486;
+          p.y = 858;
+        }
+      });
+
+      const baseSize = Number(document.getElementById("f-text-size")?.value) || 14;
+      const colorVal = document.getElementById("f-text-color")?.value || "#111827";
+
+      presets.forEach((p, idx) => {
+        const isLongMsg = p.label === "English Message" || p.label === "Tamil Message";
+        const isNote = Boolean(p.noteHeading || p.noteItem);
+        overlayItems.push({
+          id: `preset_${Date.now()}_${idx}`,
+          label: p.label,
+          text: p.text,
+          fontSize: p.singleLine
+            ? 12
+            : (isLongMsg ? Math.min(11.5, baseSize) : (p.noteHeading ? 13.5 : (p.noteItem ? 12 : baseSize))),
+          color: isNote ? "#dc2626" : colorVal,
+          x: p.x,
+          y: p.y,
+          wrapText: Boolean(p.wrapText)
+        });
+      });
+
+      selectedOverlayId = overlayItems.length ? overlayItems[overlayItems.length - 1].id : null;
+      renderOverlayItems();
+      showToast("Letter fields added! Double-click ya list se edit karein.");
+    }
+
+    function deleteSelectedText() {
+      if (!selectedOverlayId) {
+        showToast("Koi text box select karein.");
+        return;
+      }
+      overlayItems = overlayItems.filter((item) => item.id !== selectedOverlayId);
+      selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+      renderOverlayItems();
+      showToast("Selected text deleted.");
+    }
+
+    /**
+     * Scales the 794px-wide A4 sheet so it fits inside smaller preview containers
+     * without horizontal overflow while preserving A4 aspect ratio.
+     */
+    function updatePreviewScale() {
+      const scaleBox = document.getElementById("letter-scale-box");
+      const stage = scaleBox ? scaleBox.parentElement : null;
+      if (!scaleBox || !stage) return;
+
+      const baseWidth = 794;
+      const baseHeight = 1123;
+      const availableWidth = Math.max(260, stage.clientWidth - 24);
+      const scale = Math.min(1, availableWidth / baseWidth);
+
+      scaleBox.style.transform = `scale(${scale})`;
+      scaleBox.style.width = `${baseWidth}px`;
+      scaleBox.style.height = `${baseHeight}px`;
+      stage.style.height = `${Math.ceil(baseHeight * scale) + 24}px`;
+    }
+
+    async function handleDocUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const layer = document.getElementById("o-doc-layer");
+      const canvas = document.getElementById("o-doc-canvas");
+      const img = document.getElementById("o-doc-img");
+      if (!file || !layer || !canvas || !img) return;
+
+      try {
+        if (file.type === "application/pdf" && window.pdfjsLib) {
+          showToast("Loading PDF page...");
+          const arrayBuffer = await file.arrayBuffer();
+          lastUploadedPdfBuffer = arrayBuffer.slice(0);
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const page = await pdfDoc.getPage(1);
+          const viewport = page.getViewport({ scale: 1.5 });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          img.classList.add("hidden");
+          img.removeAttribute("src");
+          canvas.classList.remove("hidden");
+          layer.style.display = "block";
+          syncBaseTemplateVisibility(true);
+          applyDocLayerModeAndOpacity();
+          await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+          showToast("PDF loaded! Text edit/remove karein aur PDF download karein.");
+        } else if (file.type.startsWith("image/")) {
+          lastUploadedPdfBuffer = null;
+          const reader = new FileReader();
+          reader.onload = () => {
+            canvas.classList.add("hidden");
+            img.src = reader.result;
+            img.classList.remove("hidden");
+            layer.style.display = "block";
+            syncBaseTemplateVisibility(true);
+            applyDocLayerModeAndOpacity();
+            if (!overlayItems.length) {
+              insertPresetLetterFields();
+            }
+            showToast("Photo loaded! Ab text edit/drag karein aur PDF download karein.");
+          };
+          reader.readAsDataURL(file);
+        } else {
+          showToast("Please select a PDF or image file.");
+        }
+      } catch (err) {
+        showToast("Could not read uploaded file.");
+      }
+    }
+
+    function clearUploadedDoc() {
+      const input = document.getElementById("f-doc-upload");
+      const layer = document.getElementById("o-doc-layer");
+      const canvas = document.getElementById("o-doc-canvas");
+      const img = document.getElementById("o-doc-img");
+      lastUploadedPdfBuffer = null;
+      if (input) input.value = "";
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.classList.add("hidden");
+      }
+      if (img) {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+      }
+      if (layer) layer.style.display = "none";
+      syncBaseTemplateVisibility(false);
+      showToast("Uploaded PDF / Photo removed.");
+    }
+
+    function showToast(message) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-message");
+      text.textContent = message;
+      box.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.style.display = "none";
+      }, 2800);
+    }
+
+    function initLiveBindings() {
+      fieldPairs.forEach(([inputId, outputId]) => {
+        const inputEl = document.getElementById(inputId);
+        const outputEl = document.getElementById(outputId);
+        if (!inputEl || !outputEl) return;
+
+        defaultValues[inputId] = inputEl.value;
+        outputEl.textContent = inputEl.value;
+
+        inputEl.addEventListener("input", () => {
+          outputEl.textContent = inputEl.value;
+        });
+      });
+
+      const docUploadEl = document.getElementById("f-doc-upload");
+      const docOpacityEl = document.getElementById("f-doc-opacity");
+      if (docUploadEl) docUploadEl.addEventListener("change", handleDocUpload);
+      if (docOpacityEl) docOpacityEl.addEventListener("input", applyDocLayerModeAndOpacity);
+
+      syncBaseTemplateVisibility(false);
+      renderOverlayItems();
+
+      updatePreviewScale();
+    }
+
+    function resetAllFields() {
+      fieldPairs.forEach(([inputId, outputId]) => {
+        const inputEl = document.getElementById(inputId);
+        const outputEl = document.getElementById(outputId);
+        if (inputEl && outputEl) {
+          inputEl.value = defaultValues[inputId] ?? "";
+          outputEl.textContent = inputEl.value;
+        }
+      });
+
+      overlayItems = [];
+      selectedOverlayId = null;
+      renderOverlayItems();
+
+      clearUploadedDoc();
+      updatePreviewScale();
+      showToast("All fields reset to default.");
+    }
+
+    async function exportLetterPDF() {
+      const btn = document.getElementById("download-btn");
+      const sheet = document.getElementById("letter-sheet");
+      const scaleBox = document.getElementById("letter-scale-box");
+      const docCanvas = document.getElementById("o-doc-canvas");
+      const docImg = document.getElementById("o-doc-img");
+      const headerLogo = document.getElementById("o-header-logo");
+      const headerLogoFallback = document.getElementById("o-header-logo-fallback");
+      const prevTransform = scaleBox ? scaleBox.style.transform : "";
+      const prevBorder = sheet ? sheet.style.border : "";
+      let tempCanvasImg = null;
+      let swappedHeaderLogo = false;
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Generating PDF...";
+        if (scaleBox) scaleBox.style.transform = "scale(1)";
+        if (sheet) {
+          sheet.classList.add("exporting-pdf");
+          sheet.style.border = "none";
+        }
+
+        // Swap external logo image to inline SVG during capture to prevent canvas tainting
+        if (headerLogo && headerLogoFallback && headerLogo.style.display !== "none") {
+          headerLogo.style.display = "none";
+          headerLogoFallback.classList.remove("hidden");
+          swappedHeaderLogo = true;
+        }
+
+        // Convert rendered PDF canvas to an <img> during export so html2canvas captures it reliably
+        if (docCanvas && !docCanvas.classList.contains("hidden") && docCanvas.width > 0 && docCanvas.height > 0) {
+          tempCanvasImg = document.createElement("img");
+          tempCanvasImg.src = docCanvas.toDataURL("image/png");
+          tempCanvasImg.className = "w-full h-full object-contain";
+          docCanvas.classList.add("hidden");
+          docCanvas.parentNode.appendChild(tempCanvasImg);
+        }
+
+        if (docImg && !docImg.classList.contains("hidden") && docImg.src) {
+          await new Promise((resolve) => {
+            if (docImg.complete) return resolve();
+            docImg.onload = resolve;
+            docImg.onerror = resolve;
+          });
+        }
+
+        const canvas = await html2canvas(sheet, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          x: 0,
+          y: 0,
+          scrollX: 0,
+          scrollY: 0,
+          width: 794,
+          height: 1123,
+          windowWidth: 794,
+          windowHeight: 1123
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+        const jspdfLib = window.jspdf;
+        if (!jspdfLib || !jspdfLib.jsPDF) {
+          throw new Error("jsPDF library not loaded");
+        }
+        const { jsPDF } = jspdfLib;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = (canvas.height * pageWidth) / canvas.width;
+
+        pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
+
+        const ticketEl = document.getElementById("f-ticket") || document.getElementById("o-ticket");
+        const ticket = ((ticketEl ? (ticketEl.value || ticketEl.textContent) : "") || "Lottery_Registration_Letter")
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, "_");
+
+        const filename = `${ticket}_Registration_Letter.pdf`;
+        const pdfBlob = pdf.output("blob");
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+
+        showToast("PDF downloaded successfully!");
+      } catch (err) {
+        console.error("PDF export error:", err);
+        showToast("PDF download error: " + (err && err.message ? err.message : "Try again"));
+      } finally {
+        if (swappedHeaderLogo && headerLogo && headerLogoFallback) {
+          headerLogo.style.display = "";
+          headerLogoFallback.classList.add("hidden");
+        }
+        if (tempCanvasImg && tempCanvasImg.parentNode) {
+          tempCanvasImg.parentNode.removeChild(tempCanvasImg);
+        }
+        if (docCanvas && docCanvas.width > 0 && docCanvas.height > 0 && (!docImg || docImg.classList.contains("hidden"))) {
+          docCanvas.classList.remove("hidden");
+        }
+        if (sheet) {
+          sheet.classList.remove("exporting-pdf");
+          sheet.style.border = prevBorder;
+        }
+        if (scaleBox) scaleBox.style.transform = prevTransform;
+        updatePreviewScale();
+        btn.disabled = false;
+        btn.textContent = "Download Editable PDF";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initLiveBindings);
+    window.addEventListener("resize", updatePreviewScale);
+    window.addEventListener("pointermove", handleGlobalPointerMove);
+    window.addEventListener("pointerup", handleGlobalPointerUp);
+    window.addEventListener("pointercancel", handleGlobalPointerUp);
   </script>
 </body>
 </html>
