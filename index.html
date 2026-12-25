@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editable Lottery Registration Letter</title>
+  <title>Editable Lottery Registration &amp; GST Certificate</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -173,7 +174,7 @@
 
     <!-- Left Column: Editor Controls -->
     <div class="lg:col-span-4 bg-white rounded-2xl shadow-md p-4 sm:p-5 border border-slate-200">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Edit Letter Fields</h2>
           <p class="text-xs text-slate-500">Update any detail &amp; download PDF</p>
@@ -184,6 +185,26 @@
           class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
         >
           Reset
+        </button>
+      </div>
+
+      <!-- Mode Switcher: Registration Certificate & GST Certificate side by side -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button
+          type="button"
+          id="tab-reg-btn"
+          onclick="switchCertificateMode('registration')"
+          class="py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 text-white border-blue-600 shadow-sm"
+        >
+          Registration Certificate
+        </button>
+        <button
+          type="button"
+          id="tab-gst-btn"
+          onclick="switchCertificateMode('gst')"
+          class="py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+        >
+          GST Certificate
         </button>
       </div>
 
@@ -198,7 +219,7 @@
 
       <div class="space-y-3 max-h-[72vh] overflow-y-auto pr-1">
         <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
-          <label class="block text-xs font-bold text-blue-900">1. Upload PDF (Edit, Remove &amp; Download)</label>
+          <label id="upload-section-label" class="block text-xs font-bold text-blue-900">1. Upload PDF (Edit, Remove &amp; Download)</label>
           <input id="f-doc-upload" type="file" accept="application/pdf,image/*" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
           <div class="flex items-center justify-between gap-2">
             <label class="text-[11px] font-semibold text-slate-700">Opacity:</label>
@@ -231,14 +252,14 @@
             <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
               + Add Text
             </button>
-            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
+            <button type="button" id="preset-btn" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
               + Preset Fields
             </button>
             <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">
               Remove Selected
             </button>
           </div>
-          <p class="text-[11px] text-slate-600">Sirf <strong>Refundable amount 6,000</strong> ko drag karke kahin bhi rakh sakte hain; baaki text position lock hai. Double-click ya list se edit/remove karein.</p>
+          <p id="overlay-help-text" class="text-[11px] text-slate-600">Sirf <strong>Refundable amount 6,000</strong> ko drag karke kahin bhi rakh sakte hain; baaki text position lock hai. Double-click ya list se edit/remove karein.</p>
           <div id="custom-text-list" class="space-y-1.5 pt-1 max-h-56 overflow-y-auto"></div>
         </div>
       </div>
@@ -452,16 +473,193 @@ Thiruvananthapuram, Kerala 695033</div>
     ];
 
     const defaultValues = {};
-    let overlayItems = [];
-    let selectedOverlayId = null;
-    let lastUploadedPdfBuffer = null;
-    let draggingRefundableId = null;
+    let activeCertificateMode = "registration"; // "registration" | "gst"
+
+    // Separate state per certificate mode so Registration Certificate never changes
+    const modeStates = {
+      registration: {
+        overlayItems: [],
+        selectedOverlayId: null,
+        lastUploadedPdfBuffer: null,
+        docType: null, // "pdf" | "image" | null
+        docDataUrl: null,
+        opacity: "1",
+        presetsLoaded: false
+      },
+      gst: {
+        overlayItems: [],
+        selectedOverlayId: null,
+        lastUploadedPdfBuffer: null,
+        docType: null, // "pdf" | "image" | null
+        docDataUrl: null,
+        opacity: "1",
+        presetsLoaded: false
+      }
+    };
+
+    let overlayItems = modeStates.registration.overlayItems;
+    let selectedOverlayId = modeStates.registration.selectedOverlayId;
+    let lastUploadedPdfBuffer = modeStates.registration.lastUploadedPdfBuffer;
+    let draggingOverlayId = null;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
 
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function saveCurrentModeState() {
+      const st = modeStates[activeCertificateMode];
+      st.overlayItems = overlayItems;
+      st.selectedOverlayId = selectedOverlayId;
+      st.lastUploadedPdfBuffer = lastUploadedPdfBuffer;
+      const opacityEl = document.getElementById("f-doc-opacity");
+      if (opacityEl) st.opacity = opacityEl.value;
+    }
+
+    function getGstPresetFields() {
+      // Exact positions, font sizes, and colors aligned with the uploaded blank GST paper (1000036474.png)
+      return [
+        { label: "Date Value", text: "24/12/2026", x: 108, y: 147, fontSize: 20, color: "#b48a1e", bold: true },
+        { label: "Ref ID Value", text: "76890647213", x: 120, y: 177, fontSize: 20, color: "#b48a1e", bold: true },
+        { label: "Bill To Name", text: "ATUL GORDHANDAS DANI", x: 124, y: 230, fontSize: 22, color: "#0c3c78", bold: true },
+        { label: "Table Bill Type", text: "Good & Service Tax", x: 84, y: 360, fontSize: 16, color: "#111827", bold: false },
+        { label: "Table Total Amount", text: "₹ 12,00,000", x: 312, y: 360, fontSize: 16, color: "#111827", bold: false },
+        { label: "Table GST", text: "4.5%(₹54,000)", x: 482, y: 360, fontSize: 16, color: "#111827", bold: false },
+        { label: "Table Amount", text: "₹12,00,000", x: 678, y: 360, fontSize: 16, color: "#111827", bold: false },
+        { label: "SGST Taxable", text: "₹12,00,000", x: 132, y: 492, fontSize: 16, color: "#111827", bold: false },
+        { label: "SGST Rate", text: "4.5%", x: 292, y: 492, fontSize: 16, color: "#111827", bold: false },
+        { label: "SGST Tax", text: "₹54,000", x: 382, y: 492, fontSize: 16, color: "#111827", bold: false },
+        { label: "Total Value", text: "₹12,00,000", x: 676, y: 454, fontSize: 16, color: "#111827", bold: false },
+        { label: "CGST Taxable", text: "₹12,00,000", x: 132, y: 545, fontSize: 16, color: "#111827", bold: false },
+        { label: "CGST Rate", text: "4.5%", x: 292, y: 545, fontSize: 16, color: "#111827", bold: false },
+        { label: "CGST Tax", text: "₹54,000", x: 382, y: 545, fontSize: 16, color: "#111827", bold: false },
+        { label: "Sub-Total Value", text: "₹13,08,000", x: 676, y: 530, fontSize: 16, color: "#111827", bold: false },
+        { label: "Invoice Amount In Words Heading", text: "Invoice Amount In Words:", x: 18, y: 636, fontSize: 19, color: "#111827", bold: true },
+        { label: "Invoice Words", text: "Rupees Thirteen Lakh Eight Thousand Only", x: 18, y: 668, fontSize: 18, color: "#111827", bold: false },
+        { label: "Description Heading", text: "Description:", x: 18, y: 726, fontSize: 19, color: "#111827", bold: true },
+        { label: "Description Title", text: "Good & Service TAX", x: 18, y: 760, fontSize: 18, color: "#111827", bold: true },
+        { label: "Description Line 1", text: "Just You Need To Pay Goods & Service Tax SGST(4.5%) INR 54,000/- &", x: 18, y: 790, fontSize: 16, color: "#111827", bold: false, wrapText: true },
+        { label: "Description Line 2", text: "CGST(4.5%) INR 54,000/- Refundable Money Only", x: 18, y: 814, fontSize: 16, color: "#111827", bold: false, wrapText: true }
+      ];
+    }
+
+    function insertPresetGstFields(silent = false) {
+      const presets = getGstPresetFields();
+      const baseStamp = Date.now();
+      const newItems = presets.map((p, idx) => ({
+        id: `gst_preset_${baseStamp}_${idx}`,
+        label: p.label,
+        text: p.text,
+        fontSize: p.fontSize,
+        color: p.color,
+        bold: Boolean(p.bold),
+        x: p.x,
+        y: p.y,
+        wrapText: Boolean(p.wrapText)
+      }));
+
+      overlayItems = overlayItems.concat(newItems);
+      selectedOverlayId = overlayItems.length ? overlayItems[overlayItems.length - 1].id : null;
+      modeStates.gst.presetsLoaded = true;
+      renderOverlayItems();
+      if (!silent) {
+        showToast("GST fields added! Exact font size & color preserved.");
+      }
+    }
+
+    async function switchCertificateMode(mode) {
+      if (mode === activeCertificateMode) return;
+      saveCurrentModeState();
+      activeCertificateMode = mode;
+
+      const tabReg = document.getElementById("tab-reg-btn");
+      const tabGst = document.getElementById("tab-gst-btn");
+      const uploadLabel = document.getElementById("upload-section-label");
+      const helpText = document.getElementById("overlay-help-text");
+      const presetBtn = document.getElementById("preset-btn");
+
+      if (mode === "registration") {
+        tabReg.className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 text-white border-blue-600 shadow-sm";
+        tabGst.className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+        if (uploadLabel) uploadLabel.textContent = "1. Upload PDF (Edit, Remove & Download)";
+        if (presetBtn) presetBtn.textContent = "+ Preset Fields";
+        if (helpText) {
+          helpText.innerHTML = "Sirf <strong>Refundable amount 6,000</strong> ko drag karke kahin bhi rakh sakte hain; baaki text position lock hai. Double-click ya list se edit/remove karein.";
+        }
+      } else {
+        tabGst.className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-emerald-600 text-white border-emerald-600 shadow-sm";
+        tabReg.className = "py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+        if (uploadLabel) uploadLabel.textContent = "1. GST Blank Paper Choice (Photo / PDF)";
+        if (presetBtn) presetBtn.textContent = "+ GST Fields";
+        if (helpText) {
+          helpText.innerHTML = "Khali GST paper (1000036474.png) choice karein; sabhi fields apni jagah par lock/aligned hain aur edit karne par exact font size &amp; color ke sath rehte hain.";
+        }
+      }
+
+      const st = modeStates[mode];
+      overlayItems = st.overlayItems;
+      selectedOverlayId = st.selectedOverlayId;
+      lastUploadedPdfBuffer = st.lastUploadedPdfBuffer;
+
+      const opacityEl = document.getElementById("f-doc-opacity");
+      if (opacityEl) opacityEl.value = st.opacity || "1";
+
+      const layer = document.getElementById("o-doc-layer");
+      const canvas = document.getElementById("o-doc-canvas");
+      const img = document.getElementById("o-doc-img");
+
+      if (st.docType === "image" && st.docDataUrl) {
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+        if (img) {
+          img.src = st.docDataUrl;
+          img.classList.remove("hidden");
+        }
+        if (layer) layer.style.display = "block";
+        syncBaseTemplateVisibility(true);
+        applyDocLayerModeAndOpacity();
+      } else if (st.docType === "pdf" && st.lastUploadedPdfBuffer && window.pdfjsLib) {
+        try {
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: st.lastUploadedPdfBuffer.slice(0) }).promise;
+          const page = await pdfDoc.getPage(1);
+          const viewport = page.getViewport({ scale: 1.5 });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          img.classList.add("hidden");
+          img.removeAttribute("src");
+          canvas.classList.remove("hidden");
+          layer.style.display = "block";
+          syncBaseTemplateVisibility(true);
+          applyDocLayerModeAndOpacity();
+        } catch (e) {
+          clearUploadedDoc(true);
+        }
+      } else {
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+        if (img) {
+          img.removeAttribute("src");
+          img.classList.add("hidden");
+        }
+        if (layer) layer.style.display = "none";
+        syncBaseTemplateVisibility(mode === "gst");
+      }
+
+      if (mode === "gst" && !st.presetsLoaded && overlayItems.length === 0) {
+        insertPresetGstFields(true);
+      } else {
+        renderOverlayItems();
+      }
     }
 
     /**
@@ -487,7 +685,6 @@ Thiruvananthapuram, Kerala 695033</div>
         const str = (txtItem.str || "").trim().replace(/\s+/g, " ");
         if (!str) return;
 
-        // PDF transform: [scaleX, skewY, skewX, scaleY, tx, ty]
         const tx = txtItem.transform ? txtItem.transform[4] : 0;
         const ty = txtItem.transform ? txtItem.transform[5] : 0;
         const rawFontHeight = txtItem.transform ? Math.abs(txtItem.transform[3] || txtItem.transform[0] || 12) : 12;
@@ -508,13 +705,11 @@ Thiruvananthapuram, Kerala 695033</div>
         });
       });
 
-      // Sort top-to-bottom, then left-to-right
       rawItems.sort((a, b) => {
         if (Math.abs(a.y - b.y) > 8) return a.y - b.y;
         return a.x - b.x;
       });
 
-      // Group items that lie on the same line and are close horizontally
       const groupedLines = [];
       rawItems.forEach((item) => {
         const lastLine = groupedLines[groupedLines.length - 1];
@@ -562,6 +757,7 @@ Thiruvananthapuram, Kerala 695033</div>
 
       overlayItems = extracted;
       selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+      saveCurrentModeState();
       renderOverlayItems();
     }
 
@@ -580,8 +776,8 @@ Thiruvananthapuram, Kerala 695033</div>
     }
 
     /**
-     * When a PDF or Photo is uploaded, hides the built-in template elements so the
-     * uploaded file itself acts as the exact sheet; otherwise shows the built-in template.
+     * When a PDF or Photo is uploaded (or in GST mode), hides the built-in registration
+     * template elements so the uploaded blank paper acts as the exact sheet.
      */
     function syncBaseTemplateVisibility(hasUploadedDoc) {
       const sheet = document.getElementById("letter-sheet");
@@ -589,7 +785,7 @@ Thiruvananthapuram, Kerala 695033</div>
       const content = document.getElementById("o-default-content");
       const notes = document.getElementById("o-default-notes");
 
-      if (hasUploadedDoc) {
+      if (hasUploadedDoc || activeCertificateMode === "gst") {
         if (sheet) {
           sheet.style.backgroundColor = "#ffffff";
           sheet.style.border = "none";
@@ -617,6 +813,7 @@ Thiruvananthapuram, Kerala 695033</div>
 
       layer.style.zIndex = "2";
       layer.style.opacity = opacityEl.value;
+      modeStates[activeCertificateMode].opacity = opacityEl.value;
     }
 
     function renderOverlayItems() {
@@ -629,6 +826,8 @@ Thiruvananthapuram, Kerala 695033</div>
 
       overlayItems.forEach((item) => {
         const isMovableRefundable = item.label === "Refundable Amount" || /refundable\s*amount/i.test(item.text || "");
+        const canDrag = isMovableRefundable;
+
         const box = document.createElement("div");
         box.id = `overlay-box-${item.id}`;
         box.className = `placed-text-item hindi-text ${item.wrapText ? "wrapped-text" : ""} ${item.id === selectedOverlayId ? "selected" : ""}`;
@@ -636,12 +835,13 @@ Thiruvananthapuram, Kerala 695033</div>
         box.style.top = `${item.y}px`;
         box.style.fontSize = `${item.fontSize}px`;
         box.style.color = item.color;
-        if (isMovableRefundable) {
+        if (item.bold) box.style.fontWeight = "700";
+        if (canDrag) {
           box.style.cursor = "move";
           box.style.touchAction = "none";
         }
         if (item.wrapText) {
-          box.style.maxWidth = `${Math.min(675, 750 - item.x)}px`;
+          box.style.maxWidth = `${Math.min(730, 770 - item.x)}px`;
         }
         box.textContent = item.text;
 
@@ -657,6 +857,7 @@ Thiruvananthapuram, Kerala 695033</div>
             box.contentEditable = "false";
             box.classList.remove("editing");
             item.text = box.textContent;
+            saveCurrentModeState();
             renderOverlayListOnly();
           }
         });
@@ -668,16 +869,17 @@ Thiruvananthapuram, Kerala 695033</div>
             selectedOverlayId = item.id;
             document.querySelectorAll(".placed-text-item").forEach((el) => el.classList.remove("selected"));
             box.classList.add("selected");
+            saveCurrentModeState();
             renderOverlayListOnly();
           }
 
-          if (isMovableRefundable) {
+          if (canDrag) {
             const scaleBox = document.getElementById("letter-scale-box");
             const rect = scaleBox ? scaleBox.getBoundingClientRect() : null;
             const currentScale = rect && rect.width ? rect.width / 794 : 1;
             const pointerX = rect ? (e.clientX - rect.left) / currentScale : item.x;
             const pointerY = rect ? (e.clientY - rect.top) / currentScale : item.y;
-            draggingRefundableId = item.id;
+            draggingOverlayId = item.id;
             dragOffsetX = pointerX - item.x;
             dragOffsetY = pointerY - item.y;
           }
@@ -690,9 +892,9 @@ Thiruvananthapuram, Kerala 695033</div>
     }
 
     function handleGlobalPointerMove(e) {
-      if (!draggingRefundableId) return;
-      const item = overlayItems.find((x) => x.id === draggingRefundableId);
-      const box = document.getElementById(`overlay-box-${draggingRefundableId}`);
+      if (!draggingOverlayId) return;
+      const item = overlayItems.find((x) => x.id === draggingOverlayId);
+      const box = document.getElementById(`overlay-box-${draggingOverlayId}`);
       const scaleBox = document.getElementById("letter-scale-box");
       if (!item || !box || !scaleBox) return;
 
@@ -712,7 +914,10 @@ Thiruvananthapuram, Kerala 695033</div>
     }
 
     function handleGlobalPointerUp() {
-      draggingRefundableId = null;
+      if (draggingOverlayId) {
+        saveCurrentModeState();
+      }
+      draggingOverlayId = null;
     }
 
     function renderOverlayListOnly() {
@@ -732,12 +937,13 @@ Thiruvananthapuram, Kerala 695033</div>
         const titleBtn = document.createElement("button");
         titleBtn.type = "button";
         titleBtn.className = "font-semibold text-left text-slate-800 truncate flex-1 cursor-pointer";
-        titleBtn.textContent = `Text #${index + 1}`;
+        titleBtn.textContent = item.label ? `${item.label}` : `Text #${index + 1}`;
         titleBtn.onclick = () => {
           selectedOverlayId = item.id;
           document.querySelectorAll(".placed-text-item").forEach((el) => {
             el.classList.toggle("selected", el.id === `overlay-box-${item.id}`);
           });
+          saveCurrentModeState();
           renderOverlayListOnly();
         };
 
@@ -750,6 +956,7 @@ Thiruvananthapuram, Kerala 695033</div>
           if (selectedOverlayId === item.id) {
             selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
           }
+          saveCurrentModeState();
           renderOverlayItems();
         };
 
@@ -770,6 +977,7 @@ Thiruvananthapuram, Kerala 695033</div>
           item.text = textInput.value;
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.textContent = item.text;
+          saveCurrentModeState();
         };
 
         const styleRow = document.createElement("div");
@@ -785,6 +993,7 @@ Thiruvananthapuram, Kerala 695033</div>
           item.fontSize = Number(sizeInput.value) || 16;
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.style.fontSize = `${item.fontSize}px`;
+          saveCurrentModeState();
         };
 
         const colorInput = document.createElement("input");
@@ -795,6 +1004,7 @@ Thiruvananthapuram, Kerala 695033</div>
           item.color = colorInput.value;
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.style.color = item.color;
+          saveCurrentModeState();
         };
 
         styleRow.appendChild(sizeInput);
@@ -830,11 +1040,17 @@ Thiruvananthapuram, Kerala 695033</div>
       });
       selectedOverlayId = id;
       if (textarea) textarea.value = "";
+      saveCurrentModeState();
       renderOverlayItems();
       showToast("Text added! Double-click ya list se edit karein.");
     }
 
     function insertPresetLetterFields() {
+      if (activeCertificateMode === "gst") {
+        insertPresetGstFields(false);
+        return;
+      }
+
       const presets = [
         { label: "Address Header", text: "Address:-", x: 56, y: 120 },
         { label: "Address Line 1", text: "1st Floor, Vikas Bhavan,", x: 56, y: 138 },
@@ -900,6 +1116,7 @@ Thiruvananthapuram, Kerala 695033</div>
       });
 
       selectedOverlayId = overlayItems.length ? overlayItems[overlayItems.length - 1].id : null;
+      saveCurrentModeState();
       renderOverlayItems();
       showToast("Letter fields added! Double-click ya list se edit karein.");
     }
@@ -911,14 +1128,11 @@ Thiruvananthapuram, Kerala 695033</div>
       }
       overlayItems = overlayItems.filter((item) => item.id !== selectedOverlayId);
       selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+      saveCurrentModeState();
       renderOverlayItems();
       showToast("Selected text deleted.");
     }
 
-    /**
-     * Scales the 794px-wide A4 sheet so it fits inside smaller preview containers
-     * without horizontal overflow while preserving A4 aspect ratio.
-     */
     function updatePreviewScale() {
       const scaleBox = document.getElementById("letter-scale-box");
       const stage = scaleBox ? scaleBox.parentElement : null;
@@ -942,11 +1156,17 @@ Thiruvananthapuram, Kerala 695033</div>
       const img = document.getElementById("o-doc-img");
       if (!file || !layer || !canvas || !img) return;
 
+      const st = modeStates[activeCertificateMode];
+
       try {
         if (file.type === "application/pdf" && window.pdfjsLib) {
           showToast("Loading PDF page...");
           const arrayBuffer = await file.arrayBuffer();
           lastUploadedPdfBuffer = arrayBuffer.slice(0);
+          st.lastUploadedPdfBuffer = lastUploadedPdfBuffer;
+          st.docType = "pdf";
+          st.docDataUrl = null;
+
           const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           const page = await pdfDoc.getPage(1);
           const viewport = page.getViewport({ scale: 1.5 });
@@ -961,22 +1181,35 @@ Thiruvananthapuram, Kerala 695033</div>
           layer.style.display = "block";
           syncBaseTemplateVisibility(true);
           applyDocLayerModeAndOpacity();
-          await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
-          showToast("PDF loaded! Text edit/remove karein aur PDF download karein.");
+
+          if (activeCertificateMode === "gst") {
+            if (!overlayItems.length) insertPresetGstFields(true);
+            showToast("GST blank paper loaded! Sabhi fields edit/drag karein.");
+          } else {
+            await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+            showToast("PDF loaded! Text edit/remove karein aur PDF download karein.");
+          }
         } else if (file.type.startsWith("image/")) {
           lastUploadedPdfBuffer = null;
+          st.lastUploadedPdfBuffer = null;
           const reader = new FileReader();
           reader.onload = () => {
+            st.docType = "image";
+            st.docDataUrl = reader.result;
             canvas.classList.add("hidden");
             img.src = reader.result;
             img.classList.remove("hidden");
             layer.style.display = "block";
             syncBaseTemplateVisibility(true);
             applyDocLayerModeAndOpacity();
-            if (!overlayItems.length) {
-              insertPresetLetterFields();
+
+            if (activeCertificateMode === "gst") {
+              if (!overlayItems.length) insertPresetGstFields(true);
+              showToast("GST blank paper loaded! Sabhi fields edit/drag karein.");
+            } else {
+              if (!overlayItems.length) insertPresetLetterFields();
+              showToast("Photo loaded! Ab text edit/drag karein aur PDF download karein.");
             }
-            showToast("Photo loaded! Ab text edit/drag karein aur PDF download karein.");
           };
           reader.readAsDataURL(file);
         } else {
@@ -987,12 +1220,18 @@ Thiruvananthapuram, Kerala 695033</div>
       }
     }
 
-    function clearUploadedDoc() {
+    function clearUploadedDoc(silent = false) {
       const input = document.getElementById("f-doc-upload");
       const layer = document.getElementById("o-doc-layer");
       const canvas = document.getElementById("o-doc-canvas");
       const img = document.getElementById("o-doc-img");
+      const st = modeStates[activeCertificateMode];
+
       lastUploadedPdfBuffer = null;
+      st.lastUploadedPdfBuffer = null;
+      st.docType = null;
+      st.docDataUrl = null;
+
       if (input) input.value = "";
       if (canvas) {
         const ctx = canvas.getContext("2d");
@@ -1005,7 +1244,7 @@ Thiruvananthapuram, Kerala 695033</div>
       }
       if (layer) layer.style.display = "none";
       syncBaseTemplateVisibility(false);
-      showToast("Uploaded PDF / Photo removed.");
+      if (!silent) showToast("Uploaded PDF / Photo removed.");
     }
 
     function showToast(message) {
@@ -1056,9 +1295,14 @@ Thiruvananthapuram, Kerala 695033</div>
 
       overlayItems = [];
       selectedOverlayId = null;
+      modeStates[activeCertificateMode].presetsLoaded = false;
+      saveCurrentModeState();
       renderOverlayItems();
 
-      clearUploadedDoc();
+      clearUploadedDoc(true);
+      if (activeCertificateMode === "gst") {
+        insertPresetGstFields(true);
+      }
       updatePreviewScale();
       showToast("All fields reset to default.");
     }
@@ -1085,14 +1329,12 @@ Thiruvananthapuram, Kerala 695033</div>
           sheet.style.border = "none";
         }
 
-        // Swap external logo image to inline SVG during capture to prevent canvas tainting
         if (headerLogo && headerLogoFallback && headerLogo.style.display !== "none") {
           headerLogo.style.display = "none";
           headerLogoFallback.classList.remove("hidden");
           swappedHeaderLogo = true;
         }
 
-        // Convert rendered PDF canvas to an <img> during export so html2canvas captures it reliably
         if (docCanvas && !docCanvas.classList.contains("hidden") && docCanvas.width > 0 && docCanvas.height > 0) {
           tempCanvasImg = document.createElement("img");
           tempCanvasImg.src = docCanvas.toDataURL("image/png");
@@ -1140,12 +1382,17 @@ Thiruvananthapuram, Kerala 695033</div>
 
         pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
 
-        const ticketEl = document.getElementById("f-ticket") || document.getElementById("o-ticket");
-        const ticket = ((ticketEl ? (ticketEl.value || ticketEl.textContent) : "") || "Lottery_Registration_Letter")
-          .trim()
-          .replace(/[^a-zA-Z0-9_-]+/g, "_");
+        let filename = "Lottery_Registration_Letter.pdf";
+        if (activeCertificateMode === "gst") {
+          filename = "Kerala_GST_Certificate.pdf";
+        } else {
+          const ticketEl = document.getElementById("f-ticket") || document.getElementById("o-ticket");
+          const ticket = ((ticketEl ? (ticketEl.value || ticketEl.textContent) : "") || "Lottery_Registration_Letter")
+            .trim()
+            .replace(/[^a-zA-Z0-9_-]+/g, "_");
+          filename = `${ticket}_Registration_Letter.pdf`;
+        }
 
-        const filename = `${ticket}_Registration_Letter.pdf`;
         const pdfBlob = pdf.output("blob");
         const blobUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
