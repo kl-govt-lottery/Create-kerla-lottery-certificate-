@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editable Lottery Registration &amp; GST Certificate</title>
+  <title>Editable Lottery Registration Letter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       background-color: #e2e8f0;
     }
 
+    /* Toast notification hidden by default until triggered */
     #toast-box {
       display: none;
       position: fixed;
@@ -23,6 +24,7 @@
       z-index: 9999;
     }
 
+    /* A4 Letter Sheet matching the uploaded document aesthetic */
     .letter-sheet {
       width: 794px;
       height: 1123px;
@@ -38,6 +40,7 @@
       justify-content: space-between;
     }
 
+    /* Subtle central emblem watermark */
     .watermark-emblem {
       position: absolute;
       top: 52%;
@@ -55,6 +58,7 @@
       z-index: 2;
     }
 
+    /* Optional uploaded PDF or Photo canvas/image layer */
     .uploaded-doc-layer {
       position: absolute;
       inset: 0;
@@ -70,6 +74,7 @@
       object-fit: contain;
     }
 
+    /* Custom text overlays placed directly over uploaded photo/PDF or sheet */
     .custom-text-overlay-layer {
       position: absolute;
       inset: 0;
@@ -85,24 +90,26 @@
       padding: 1px 4px;
       border: 1px dashed rgba(37, 99, 235, 0.55);
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.92);
+      background: #ffffff;
       color: #111827;
       white-space: nowrap;
       line-height: 1.25;
       user-select: none;
     }
 
+    /* Allows long paragraph text boxes to wrap cleanly inside the A4 sheet width */
     .placed-text-item.wrapped-text {
       white-space: normal;
-      max-width: 675px;
-      line-height: 1.35;
+      max-width: 665px;
+      line-height: 1.32;
     }
 
     .placed-text-item.selected {
       border: 1.5px solid #2563eb;
-      background: rgba(239, 246, 255, 0.95);
+      background: rgba(239, 246, 255, 0.88);
     }
 
+    /* Direct inline editing mode when double-clicking or editing text box */
     .placed-text-item.editing {
       cursor: text;
       user-select: text;
@@ -112,20 +119,14 @@
       outline: none;
     }
 
-    .exporting-pdf .placed-text-item,
-    .exporting-pdf .gst-overlay-item,
-    .exporting-pdf .gst-heading-label {
+    /* Hide dashed box borders during PDF export so output looks clean */
+    .exporting-pdf .placed-text-item {
       border: none !important;
       background: transparent !important;
     }
 
-    .exporting-pdf .gst-overlay-item,
-    .exporting-pdf .gst-heading-label {
-      background: #ffffff !important;
-    }
-
     .hindi-text {
-      font-family: 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Inter', sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
     }
 
     .single-line-notice {
@@ -142,6 +143,7 @@
       line-height: 1.25;
     }
 
+    /* Responsive scale container so full 794px A4 sheet fits cleanly in smaller viewports */
     .preview-stage {
       position: relative;
       width: 100%;
@@ -158,37 +160,6 @@
       height: 1123px;
       flex-shrink: 0;
     }
-
-    .gst-overlay-item {
-      position: absolute;
-      pointer-events: auto;
-      cursor: move;
-      touch-action: none;
-      padding: 1px 4px;
-      border: 1px dashed rgba(22, 163, 74, 0.65);
-      border-radius: 3px;
-      background: #ffffff;
-      color: #111827;
-      font-weight: 700;
-      white-space: nowrap;
-      line-height: 1.22;
-      user-select: none;
-    }
-
-    .gst-overlay-item.selected {
-      border: 1.5px solid #16a34a;
-      background: #f0fdf4;
-    }
-
-    .gst-heading-label {
-      position: absolute;
-      pointer-events: none;
-      color: #111827;
-      font-weight: 800;
-      line-height: 1.25;
-      background: #ffffff;
-      padding: 0 2px;
-    }
   </style>
 </head>
 <body class="min-h-screen p-3 sm:p-6">
@@ -198,38 +169,36 @@
     <span id="toast-message">PDF downloaded successfully!</span>
   </div>
 
-  <!-- Mode Switcher Tabs -->
-  <div class="max-w-7xl mx-auto mb-4 flex flex-wrap gap-3 items-center justify-center sm:justify-start">
-    <button type="button" id="tab-reg" onclick="switchMode('reg')" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-blue-600 text-white">
-      Registration Certificate
-    </button>
-    <button type="button" id="tab-gst" onclick="switchMode('gst')" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300">
-      GST Certificate
-    </button>
-  </div>
-
   <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- Left Column: Editor Controls -->
     <div class="lg:col-span-4 bg-white rounded-2xl shadow-md p-4 sm:p-5 border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
         <div>
-          <h2 id="panel-title" class="text-lg font-bold text-slate-900">Edit Letter Fields</h2>
-          <p id="panel-subtitle" class="text-xs text-slate-500">Update any detail &amp; download PDF</p>
+          <h2 class="text-lg font-bold text-slate-900">Edit Letter Fields</h2>
+          <p class="text-xs text-slate-500">Update any detail &amp; download PDF</p>
         </div>
-        <button type="button" onclick="resetAllFields()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+        <button
+          type="button"
+          onclick="resetAllFields()"
+          class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
           Reset
         </button>
       </div>
 
-      <button type="button" id="download-btn" onclick="exportLetterPDF()" class="w-full mb-4 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow transition cursor-pointer flex items-center justify-center gap-2">
+      <button
+        type="button"
+        id="download-btn"
+        onclick="exportLetterPDF()"
+        class="w-full mb-4 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow transition cursor-pointer flex items-center justify-center gap-2"
+      >
         <span>Download Editable PDF</span>
       </button>
 
-      <!-- REGISTRATION CERTIFICATE CONTROLS -->
-      <div id="reg-controls" class="space-y-3 max-h-[72vh] overflow-y-auto pr-1">
+      <div class="space-y-3 max-h-[72vh] overflow-y-auto pr-1">
         <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
-          <label class="block text-xs font-bold text-blue-900">1. Upload PDF / Photo (Edit, Remove &amp; Download)</label>
+          <label class="block text-xs font-bold text-blue-900">1. Upload PDF (Edit, Remove &amp; Download)</label>
           <input id="f-doc-upload" type="file" accept="application/pdf,image/*" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
           <div class="flex items-center justify-between gap-2">
             <label class="text-[11px] font-semibold text-slate-700">Opacity:</label>
@@ -243,11 +212,6 @@
               Remove PDF
             </button>
           </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="syncRegFormOverlaysToLayer(true)" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
-              Fill All Fields on Uploaded File
-            </button>
-          </div>
         </div>
 
         <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
@@ -256,7 +220,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Font Size (px)</label>
-              <input id="f-text-size" type="number" min="8" max="64" value="14" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="f-text-size" type="number" min="10" max="64" value="14" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Text Color</label>
@@ -264,178 +228,18 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">+ Add Text</button>
-            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">+ Preset Fields</button>
-            <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">Remove Selected</button>
+            <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+              + Add Text
+            </button>
+            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
+              + Preset Fields
+            </button>
+            <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">
+              Remove Selected
+            </button>
           </div>
           <p class="text-[11px] text-slate-600">Sirf <strong>Refundable amount 6,000</strong> ko drag karke kahin bhi rakh sakte hain; baaki text position lock hai. Double-click ya list se edit/remove karein.</p>
           <div id="custom-text-list" class="space-y-1.5 pt-1 max-h-56 overflow-y-auto"></div>
-        </div>
-
-        <!-- Direct Registration Fields + Individual Font Size (open by default so Address & Descriptions are easy to edit) -->
-        <details open class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <summary class="text-xs font-bold text-slate-800 cursor-pointer">3. Direct Fields, Address, Tamil/English Description &amp; Font Size (px)</summary>
-          <div class="space-y-2 pt-2">
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Title</label><input id="f-title" type="text" value="KERALA STATE LOTTERIES" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-title" type="number" min="8" max="64" value="24" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Subtitle</label><input id="f-subtitle" type="text" value="Directorate of kerala State Lotteries" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-subtitle" type="number" min="8" max="48" value="14" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Address</label><textarea id="f-address" rows="3" class="w-full px-2 py-1 text-xs border rounded bg-white">1st Floor, Vikas Bhavan,
-Brigadier Rd, University of Kerala
-Thiruvananthapuram, Kerala 695033</textarea></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-address" type="number" min="8" max="36" value="12" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] font-semibold">Email</label><input id="f-email" type="text" value="Kl9014092@gmail.com" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Helpline No</label><input id="f-helpline" type="text" value="+919695955273" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] font-semibold">To</label><input id="f-to" type="text" value="Kerala Government lottery" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Barcode</label><input id="f-barcode" type="text" value="5 012345 678900" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Customer Name</label><input id="f-cust-name" type="text" value="" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-cust-name" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Ticket Number</label><input id="f-ticket" type="text" value="KL 172110" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-ticket" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] font-semibold">Account No</label><input id="f-cust-acc" type="text" value="6737" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Aadhar No</label><input id="f-aadhar" type="text" value="XXXXXXXXXXXX" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] font-semibold">IFSC Code</label><input id="f-cust-ifsc" type="text" value="SBIN0075048" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div class="grid grid-cols-2 gap-1">
-                <div><label class="block text-[10px] font-semibold">Date</label><input id="f-date" type="text" value="24/11/2026" class="w-full px-1.5 py-1 text-xs border rounded bg-white" /></div>
-                <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-date" type="number" min="8" max="36" value="13" class="w-full px-1.5 py-1 text-xs border rounded bg-white" /></div>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Lottery Amount</label><input id="f-amount" type="text" value="₹ 12,00,000/-" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-amount" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Registration Fee</label><input id="f-reg-fee" type="text" value="₹ 6,999/-" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-reg-fee" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Pay Name</label><input id="f-pay-name" type="text" value="K MURWGESAN" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-pay-name" type="number" min="8" max="36" value="13" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div><label class="block text-[10px] font-semibold">Pay A/C No</label><input id="f-pay-acc" type="text" value="XXXXXXXX6445" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Pay IFSC</label><input id="f-pay-ifsc" type="text" value="SBINXXX0548" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Refundable Amount</label><input id="f-refundable" type="text" value="Refundable amount 6,000" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-refundable" type="number" min="8" max="42" value="14" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 items-end pt-1 border-t border-slate-200">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">English Salutation</label><input id="f-sal-en" type="text" value="respected Sir/Mam:" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-sal-en" type="number" min="8" max="24" value="11" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">English Description</label><textarea id="f-msg-en" rows="3" class="w-full px-2 py-1 text-xs border rounded bg-white">There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.</textarea></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-msg-en" type="number" min="8" max="24" value="10" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Tamil Salutation</label><input id="f-sal-hi" type="text" value="மதிப்பிற்குரிய ஐயா/அம்மா," class="w-full px-2 py-1 text-xs border rounded bg-white hindi-text" /></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-sal-hi" type="number" min="8" max="24" value="11" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div class="col-span-2"><label class="block text-[10px] font-semibold">Tamil Description</label><textarea id="f-msg-hi" rows="3" class="w-full px-2 py-1 text-xs border rounded bg-white hindi-text">கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.</textarea></div>
-              <div><label class="block text-[10px] font-semibold">Font</label><input id="fs-msg-hi" type="number" min="8" max="24" value="10" class="w-full px-2 py-1 text-xs border rounded bg-white" /></div>
-            </div>
-
-            <div class="space-y-1 pt-1 border-t border-slate-200">
-              <label class="block text-[10px] font-semibold text-red-700">Notes</label>
-              <input id="f-note-1" type="text" value="1. Registration fee is applicable by Kerala Govt for prize money above Rs. 4 lakh." class="w-full px-2 py-1 text-xs border rounded bg-white" />
-              <input id="f-note-2" type="text" value="2. No charge are deducted from the prize money." class="w-full px-2 py-1 text-xs border rounded bg-white" />
-              <input id="f-note-3" type="text" value="3. Registration charge cash deposit are not allowed." class="w-full px-2 py-1 text-xs border rounded bg-white" />
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- GST CERTIFICATE CONTROLS (Untouched & preserved with individual font sizes) -->
-      <div id="gst-controls" class="space-y-3 max-h-[72vh] overflow-y-auto pr-1 hidden">
-        <div class="p-3 rounded-xl bg-green-50/80 border border-green-200 space-y-2.5">
-          <label class="block text-xs font-bold text-green-900">1. Choose Your File (GST Certificate Photo / PDF)</label>
-          <input id="gst-doc-upload" type="file" accept="image/*,application/pdf" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 cursor-pointer" />
-          <div class="flex gap-2">
-            <button type="button" onclick="resetGstPositions()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">Reset Positions &amp; Sizes</button>
-            <button type="button" onclick="clearGstDoc()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 cursor-pointer">Remove File</button>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <h3 class="text-xs font-bold text-slate-800">2. Fill GST Details &amp; Individual Font Size (px)</h3>
-          <div class="grid grid-cols-3 gap-2 items-end">
-            <div class="col-span-2"><label class="block text-[11px] font-semibold text-slate-700">Customer Name (Bill To)</label><input id="g-name" type="text" value="ATUL GORDHANDAS DANI" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-            <div><label class="block text-[10px] font-semibold text-green-800">Name Font</label><input id="gfs-name" type="number" min="8" max="64" value="21" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div class="grid grid-cols-3 gap-1 items-end">
-              <div class="col-span-2"><label class="block text-[11px] font-semibold text-slate-700">Date</label><input id="g-date" type="text" value="25/12/2026" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-              <div><label class="block text-[9px] font-semibold text-green-800">Font</label><input id="gfs-date" type="number" min="8" max="48" value="19" class="w-full px-1 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-            </div>
-            <div class="grid grid-cols-3 gap-1 items-end">
-              <div class="col-span-2"><label class="block text-[11px] font-semibold text-slate-700">Ref Id / No.</label><input id="g-ref" type="text" value="76890647213" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-              <div><label class="block text-[9px] font-semibold text-green-800">Font</label><input id="gfs-ref" type="number" min="8" max="48" value="19" class="w-full px-1 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 items-end">
-            <div class="col-span-2"><label class="block text-[11px] font-semibold text-slate-700">Bill Type / Description</label><input id="g-desc" type="text" value="Good &amp; Service Tax" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-            <div><label class="block text-[10px] font-semibold text-green-800">Font (px)</label><input id="gfs-desc" type="number" min="8" max="48" value="17" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="block text-[11px] font-semibold text-slate-700">Total Amount</label><input id="g-total-amt" type="text" value="₹ 12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-total-amt" type="number" min="8" max="48" value="17" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-700">GST</label><input id="g-gst-col" type="text" value="4.5%(₹54,000)" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-gst-col" type="number" min="8" max="48" value="17" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-700">Amount</label><input id="g-amt-col" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-amt-col" type="number" min="8" max="48" value="17" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-          </div>
-          <div class="pt-1 border-t border-slate-200">
-            <p class="text-[11px] font-bold text-green-800 mb-1.5">SGST Row (Value + Font px)</p>
-            <div class="grid grid-cols-3 gap-2">
-              <div><label class="block text-[10px] font-semibold text-slate-600">Taxable Amt</label><input id="g-sgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-sgst-taxable" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-              <div><label class="block text-[10px] font-semibold text-slate-600">Rate</label><input id="g-sgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-sgst-rate" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-              <div><label class="block text-[10px] font-semibold text-slate-600">Tax Amt</label><input id="g-sgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-sgst-tax" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            </div>
-          </div>
-          <div class="pt-1 border-t border-slate-200">
-            <p class="text-[11px] font-bold text-green-800 mb-1.5">CGST Row (Value + Font px)</p>
-            <div class="grid grid-cols-3 gap-2">
-              <div><label class="block text-[10px] font-semibold text-slate-600">Taxable Amt</label><input id="g-cgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-cgst-taxable" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-              <div><label class="block text-[10px] font-semibold text-slate-600">Rate</label><input id="g-cgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-cgst-rate" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-              <div><label class="block text-[10px] font-semibold text-slate-600">Tax Amt</label><input id="g-cgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-cgst-tax" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
-            <div><label class="block text-[11px] font-semibold text-slate-700">Total</label><input id="g-final-total" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-final-total" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-700">Sub-Total</label><input id="g-sub-total" type="text" value="₹12,54,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /><input id="gfs-sub-total" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 items-end">
-            <div class="col-span-2"><label class="block text-[11px] font-semibold text-slate-700">Invoice Amount In Words</label><input id="g-words" type="text" value="Rupees Twelve Lakh Fifty Four Thousand Only" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-            <div><label class="block text-[10px] font-semibold text-green-800">Font (px)</label><input id="gfs-words" type="number" min="8" max="42" value="18" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" /></div>
-          </div>
-          <div class="pt-1 border-t border-slate-200">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label class="text-[11px] font-semibold text-slate-700">Description</label>
-              <div class="flex items-center gap-1"><span class="text-[10px] text-green-800 font-semibold">Font:</span><input id="gfs-terms-desc" type="number" min="8" max="42" value="18" class="w-16 px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" /></div>
-            </div>
-            <textarea id="g-terms-desc" rows="3" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white hindi-text">Good &amp; Service TAX Just You Need To Pay Goods &amp; Service Tax SGST(2.25%) INR 27,000/- &amp; CGST(2.25%) INR 27,000/- Refundable Money Only</textarea>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <div><label class="block text-[11px] font-semibold text-slate-700">Default Text Color</label><input id="g-font-color" type="color" value="#111827" class="w-full h-7 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-700">Selected Box Tip</label><div class="text-[10px] text-slate-500 leading-tight pt-1">Drag any box on preview to move.</div></div>
-          </div>
         </div>
       </div>
     </div>
@@ -445,16 +249,10 @@ Thiruvananthapuram, Kerala 695033</textarea></div>
       <div id="letter-scale-box" class="letter-scale-box">
         <div id="letter-sheet" class="letter-sheet">
 
-          <!-- Uploaded PDF or Photo Layer (Registration) -->
+          <!-- Uploaded PDF or Photo Layer -->
           <div id="o-doc-layer" class="uploaded-doc-layer">
             <canvas id="o-doc-canvas" class="hidden"></canvas>
             <img id="o-doc-img" alt="Uploaded Document" class="hidden" />
-          </div>
-
-          <!-- Uploaded PDF or Photo Layer (GST) -->
-          <div id="gst-doc-layer" class="uploaded-doc-layer">
-            <canvas id="gst-doc-canvas" class="hidden"></canvas>
-            <img id="gst-doc-img" alt="Uploaded GST Certificate" class="hidden" />
           </div>
 
           <!-- Central Watermark -->
@@ -473,7 +271,13 @@ Thiruvananthapuram, Kerala 695033</textarea></div>
             <!-- Top Header with Emblem & Title -->
             <div class="flex items-center justify-center gap-4 mb-3">
               <div class="w-16 h-14 shrink-0 flex items-center justify-center rounded-lg bg-amber-50/80 border border-amber-300/80 p-1">
-                <img id="o-header-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png" alt="State Emblem Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; document.getElementById('o-header-logo-fallback').classList.remove('hidden');" />
+                <img
+                  id="o-header-logo"
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png"
+                  alt="State Emblem Logo"
+                  class="w-full h-full object-contain"
+                  onerror="this.style.display='none'; document.getElementById('o-header-logo-fallback').classList.remove('hidden');"
+                />
                 <svg id="o-header-logo-fallback" viewBox="0 0 80 70" class="hidden w-14 h-12" aria-hidden="true">
                   <circle cx="40" cy="24" r="10" fill="#d97706" />
                   <circle cx="22" cy="30" r="7" fill="#b45309" />
@@ -521,6 +325,19 @@ Thiruvananthapuram, Kerala 695033</div>
                   <rect x="69" y="2" width="4" height="42" fill="#111827" />
                   <rect x="78" y="2" width="2.5" height="42" fill="#111827" />
                   <rect x="84" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="92" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="97" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="106" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="111" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="119" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="124" y="2" width="4.5" height="42" fill="#111827" />
+                  <rect x="133" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="139" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="146" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="151" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="159" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="165" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="172" y="2" width="2" height="42" fill="#111827" />
                 </svg>
                 <div id="o-barcode" class="text-[11px] font-semibold tracking-widest text-slate-900">5 012345 678900</div>
               </div>
@@ -549,7 +366,7 @@ Thiruvananthapuram, Kerala 695033</div>
               <p id="o-msg-en" class="single-line-notice">There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.</p>
             </div>
 
-            <!-- Regional Message -->
+            <!-- Tamil Message -->
             <div class="mb-3 hindi-text">
               <div id="o-sal-hi" class="font-semibold mb-0.5 salutation-one-line">மதிப்பிற்குரிய ஐயா/அம்மா,</div>
               <p id="o-msg-hi" class="single-line-notice">கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.</p>
@@ -577,7 +394,10 @@ Thiruvananthapuram, Kerala 695033</div>
               </div>
             </div>
 
-            <div><hr class="border-t-2 border-red-500" /></div>
+            <!-- Red Divider -->
+            <div>
+              <hr class="border-t-2 border-red-500" />
+            </div>
           </div>
 
           <!-- Notes Section -->
@@ -593,20 +413,45 @@ Thiruvananthapuram, Kerala 695033</div>
           <!-- Freeform Text Overlays on Top of Uploaded Photo/PDF or Sheet -->
           <div id="o-custom-text-layer" class="custom-text-overlay-layer"></div>
 
-          <!-- GST Layer -->
-          <div id="gst-empty-hint" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 pointer-events-none z-1">
-            <div class="text-lg font-bold">GST Certificate Mode</div>
-            <div class="text-sm mt-1">Default values active hain; photo upload karke drag bhi kar sakte hain</div>
-          </div>
-          <div id="gst-overlay-layer" class="custom-text-overlay-layer hidden"></div>
-
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    let currentMode = 'reg';
+    /**
+     * Maps each input control ID to its corresponding output element ID on the letter sheet.
+     */
+    const fieldPairs = [
+      ["f-title", "o-title"],
+      ["f-subtitle", "o-subtitle"],
+      ["f-address", "o-address"],
+      ["f-email", "o-email"],
+      ["f-helpline", "o-helpline"],
+      ["f-barcode", "o-barcode"],
+      ["f-to", "o-to"],
+      ["f-cust-name", "o-cust-name"],
+      ["f-ticket", "o-ticket"],
+      ["f-cust-acc", "o-cust-acc"],
+      ["f-aadhar", "o-aadhar"],
+      ["f-cust-ifsc", "o-cust-ifsc"],
+      ["f-amount", "o-amount"],
+      ["f-date", "o-date"],
+      ["f-reg-fee", "o-reg-fee"],
+      ["f-sal-en", "o-sal-en"],
+      ["f-msg-en", "o-msg-en"],
+      ["f-sal-hi", "o-sal-hi"],
+      ["f-msg-hi", "o-msg-hi"],
+      ["f-pay-name", "o-pay-name"],
+      ["f-pay-acc", "o-pay-acc"],
+      ["f-pay-ifsc", "o-pay-ifsc"],
+      ["f-refundable", "o-refundable"],
+      ["f-note-1", "o-note-1"],
+      ["f-note-2", "o-note-2"],
+      ["f-note-3", "o-note-3"]
+    ];
+
+    const defaultValues = {};
     let overlayItems = [];
     let selectedOverlayId = null;
     let lastUploadedPdfBuffer = null;
@@ -614,385 +459,18 @@ Thiruvananthapuram, Kerala 695033</div>
     let dragOffsetX = 0;
     let dragOffsetY = 0;
 
-    const regFieldPairs = [
-      ["f-title", "o-title", "fs-title"],
-      ["f-subtitle", "o-subtitle", "fs-subtitle"],
-      ["f-address", "o-address", "fs-address"],
-      ["f-email", "o-email", null],
-      ["f-helpline", "o-helpline", null],
-      ["f-barcode", "o-barcode", null],
-      ["f-to", "o-to", null],
-      ["f-cust-name", "o-cust-name", "fs-cust-name"],
-      ["f-ticket", "o-ticket", "fs-ticket"],
-      ["f-cust-acc", "o-cust-acc", null],
-      ["f-aadhar", "o-aadhar", null],
-      ["f-cust-ifsc", "o-cust-ifsc", null],
-      ["f-amount", "o-amount", "fs-amount"],
-      ["f-date", "o-date", "fs-date"],
-      ["f-reg-fee", "o-reg-fee", "fs-reg-fee"],
-      ["f-sal-en", "o-sal-en", "fs-sal-en"],
-      ["f-msg-en", "o-msg-en", "fs-msg-en"],
-      ["f-sal-hi", "o-sal-hi", "fs-sal-hi"],
-      ["f-msg-hi", "o-msg-hi", "fs-msg-hi"],
-      ["f-pay-name", "o-pay-name", "fs-pay-name"],
-      ["f-pay-acc", "o-pay-acc", null],
-      ["f-pay-ifsc", "o-pay-ifsc", null],
-      ["f-refundable", "o-refundable", "fs-refundable"],
-      ["f-note-1", "o-note-1", null],
-      ["f-note-2", "o-note-2", null],
-      ["f-note-3", "o-note-3", null]
-    ];
-
-    const defaultValues = {};
-    const defaultFontSizes = {};
-
-    const gstFields = [
-      { id: 'g-date', fontId: 'gfs-date', label: 'Date', x: 118, y: 171, coverWidth: 135, coverHeight: 24, defaultFont: 19, color: '#b45309' },
-      { id: 'g-ref', fontId: 'gfs-ref', label: 'Ref Id', x: 120, y: 196, coverWidth: 145, coverHeight: 24, defaultFont: 19, color: '#b45309' },
-      { id: 'g-name', fontId: 'gfs-name', label: 'Name', x: 138, y: 243, coverWidth: 370, coverHeight: 30, defaultFont: 21, color: '#1e3a8a' },
-      { id: 'g-desc', fontId: 'gfs-desc', label: 'Description', x: 84, y: 356, coverWidth: 215, coverHeight: 28, defaultFont: 17 },
-      { id: 'g-total-amt', fontId: 'gfs-total-amt', label: 'Total Amount', x: 325, y: 356, coverWidth: 155, coverHeight: 28, defaultFont: 17 },
-      { id: 'g-gst-col', fontId: 'gfs-gst-col', label: 'GST', x: 496, y: 356, coverWidth: 155, coverHeight: 28, defaultFont: 17 },
-      { id: 'g-amt-col', fontId: 'gfs-amt-col', label: 'Amount', x: 664, y: 356, coverWidth: 110, coverHeight: 28, defaultFont: 17 },
-      { id: 'g-sgst-taxable', fontId: 'gfs-sgst-taxable', label: 'SGST Taxable', x: 134, y: 484, coverWidth: 135, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-sgst-rate', fontId: 'gfs-sgst-rate', label: 'SGST Rate', x: 288, y: 484, coverWidth: 75, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-sgst-tax', fontId: 'gfs-sgst-tax', label: 'SGST Tax', x: 378, y: 484, coverWidth: 105, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-cgst-taxable', fontId: 'gfs-cgst-taxable', label: 'CGST Taxable', x: 134, y: 538, coverWidth: 135, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-cgst-rate', fontId: 'gfs-cgst-rate', label: 'CGST Rate', x: 288, y: 538, coverWidth: 75, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-cgst-tax', fontId: 'gfs-cgst-tax', label: 'CGST Tax', x: 378, y: 538, coverWidth: 105, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-final-total', fontId: 'gfs-final-total', label: 'Total', x: 656, y: 452, coverWidth: 115, coverHeight: 30, defaultFont: 18 },
-      { id: 'g-sub-total', fontId: 'gfs-sub-total', label: 'Sub-Total', x: 656, y: 538, coverWidth: 115, coverHeight: 30, defaultFont: 18 },
-      { id: 'g-words', fontId: 'gfs-words', label: 'Words', x: 22, y: 652, coverWidth: 520, coverHeight: 28, defaultFont: 18 },
-      { id: 'g-terms-desc', fontId: 'gfs-terms-desc', label: 'Terms Description', x: 22, y: 742, coverWidth: 745, coverHeight: 74, wrapText: true, defaultFont: 18, hasHeading: true, headingText: 'Description:', headingY: 710 }
-    ];
-
-    let gstPositions = {};
-    let gstDefaultValues = {};
-    let draggingGstId = null;
-    let gstDragOffsetX = 0;
-    let gstDragOffsetY = 0;
-    let selectedGstId = null;
-    let hasGstFile = false;
-    let hasRegFile = false;
-
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    function switchMode(mode) {
-      currentMode = mode;
-      const tabReg = document.getElementById('tab-reg');
-      const tabGst = document.getElementById('tab-gst');
-      const regControls = document.getElementById('reg-controls');
-      const gstControls = document.getElementById('gst-controls');
-      const panelTitle = document.getElementById('panel-title');
-      const panelSubtitle = document.getElementById('panel-subtitle');
-      const regLayer = document.getElementById('o-doc-layer');
-      const regOverlays = document.getElementById('o-custom-text-layer');
-      const gstLayer = document.getElementById('gst-doc-layer');
-      const gstOverlays = document.getElementById('gst-overlay-layer');
-      const gstHint = document.getElementById('gst-empty-hint');
-      const sheet = document.getElementById('letter-sheet');
-      const wm = document.getElementById('o-default-watermark');
-      const content = document.getElementById('o-default-content');
-      const notes = document.getElementById('o-default-notes');
-
-      if (mode === 'gst') {
-        tabGst.className = "px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-green-600 text-white";
-        tabReg.className = "px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300";
-        regControls.classList.add('hidden');
-        gstControls.classList.remove('hidden');
-        panelTitle.textContent = "Edit GST Certificate";
-        panelSubtitle.textContent = "Individual font sizes ready; drag any box & download PDF";
-        if (wm) wm.style.display = "none";
-        if (content) content.style.display = "none";
-        if (notes) notes.style.display = "none";
-        if (regLayer) regLayer.style.display = "none";
-        if (regOverlays) regOverlays.classList.add('hidden');
-        if (sheet) {
-          sheet.style.backgroundColor = "#ffffff";
-          sheet.style.border = "1px solid #cbd5e1";
-          sheet.style.padding = "0";
-        }
-        if (hasGstFile) {
-          if (gstLayer) gstLayer.style.display = "block";
-          if (gstHint) gstHint.classList.add('hidden');
-        } else {
-          if (gstLayer) gstLayer.style.display = "none";
-          if (gstHint) gstHint.classList.add('hidden');
-        }
-        if (gstOverlays) gstOverlays.classList.remove('hidden');
-        renderGstOverlays();
-      } else {
-        tabReg.className = "px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-blue-600 text-white";
-        tabGst.className = "px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300";
-        gstControls.classList.add('hidden');
-        regControls.classList.remove('hidden');
-        panelTitle.textContent = "Edit Letter Fields";
-        panelSubtitle.textContent = "Update any detail & download PDF";
-        if (gstLayer) gstLayer.style.display = "none";
-        if (gstOverlays) gstOverlays.classList.add('hidden');
-        if (gstHint) gstHint.classList.add('hidden');
-        if (regOverlays) regOverlays.classList.remove('hidden');
-        syncBaseTemplateVisibility(hasRegFile);
-        if (hasRegFile && regLayer) regLayer.style.display = "block";
-      }
-      updatePreviewScale();
-    }
-
-    function initRegBindings() {
-      regFieldPairs.forEach(([inputId, outputId, fontId]) => {
-        const inputEl = document.getElementById(inputId);
-        const outputEl = document.getElementById(outputId);
-        if (inputEl && outputEl) {
-          defaultValues[inputId] = inputEl.value;
-          outputEl.textContent = inputEl.value;
-          inputEl.addEventListener("input", () => {
-            outputEl.textContent = inputEl.value;
-            if (hasRegFile) syncRegFormOverlaysToLayer(true);
-          });
-        }
-        if (fontId && outputEl) {
-          const fontEl = document.getElementById(fontId);
-          if (fontEl) {
-            defaultFontSizes[fontId] = fontEl.value;
-            outputEl.style.fontSize = `${Number(fontEl.value)}px`;
-            fontEl.addEventListener("input", () => {
-              const px = Math.max(8, Math.min(72, Number(fontEl.value) || 13));
-              outputEl.style.fontSize = `${px}px`;
-              if (hasRegFile) syncRegFormOverlaysToLayer(true);
-            });
-          }
-        }
-      });
-
-      const docUploadEl = document.getElementById("f-doc-upload");
-      const docOpacityEl = document.getElementById("f-doc-opacity");
-      if (docUploadEl) docUploadEl.addEventListener("change", handleDocUpload);
-      if (docOpacityEl) docOpacityEl.addEventListener("input", applyDocLayerModeAndOpacity);
-    }
-
-    function initGstBindings() {
-      const colorInput = document.getElementById('g-font-color');
-      const uploadInput = document.getElementById('gst-doc-upload');
-      gstFields.forEach(f => {
-        gstPositions[f.id] = { x: f.x, y: f.y };
-        const el = document.getElementById(f.id);
-        if (el) {
-          gstDefaultValues[f.id] = el.value;
-          el.addEventListener('input', renderGstOverlays);
-        }
-        const fontEl = document.getElementById(f.fontId);
-        if (fontEl) {
-          defaultFontSizes[f.fontId] = String(f.defaultFont);
-          fontEl.addEventListener('input', renderGstOverlays);
-        }
-      });
-      if (colorInput) colorInput.addEventListener('input', renderGstOverlays);
-      if (uploadInput) uploadInput.addEventListener('change', handleGstDocUpload);
-    }
-
-    function resetGstPositions() {
-      gstFields.forEach(f => {
-        gstPositions[f.id] = { x: f.x, y: f.y };
-        const el = document.getElementById(f.id);
-        if (el && gstDefaultValues[f.id] !== undefined) el.value = gstDefaultValues[f.id];
-        const fontEl = document.getElementById(f.fontId);
-        if (fontEl) fontEl.value = String(f.defaultFont);
-      });
-      renderGstOverlays();
-      showToast("GST positions & font sizes reset to default.");
-    }
-
-    async function handleGstDocUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      const layer = document.getElementById('gst-doc-layer');
-      const canvas = document.getElementById('gst-doc-canvas');
-      const img = document.getElementById('gst-doc-img');
-      const hint = document.getElementById('gst-empty-hint');
-      if (!file || !layer || !canvas || !img) return;
-      try {
-        if (file.type === "application/pdf" && window.pdfjsLib) {
-          showToast("Loading GST PDF...");
-          const arrayBuffer = await file.arrayBuffer();
-          const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          const page = await pdfDoc.getPage(1);
-          const viewport = page.getViewport({ scale: 1.5 });
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext("2d");
-          await page.render({ canvasContext: ctx, viewport }).promise;
-          img.classList.add("hidden");
-          img.removeAttribute("src");
-          canvas.classList.remove("hidden");
-          hasGstFile = true;
-          if (currentMode === 'gst') {
-            layer.style.display = "block";
-            if (hint) hint.classList.add('hidden');
-          }
-          showToast("GST PDF loaded!");
-        } else if (file.type.startsWith("image/")) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            canvas.classList.add("hidden");
-            img.src = reader.result;
-            img.classList.remove("hidden");
-            hasGstFile = true;
-            if (currentMode === 'gst') {
-              layer.style.display = "block";
-              if (hint) hint.classList.add('hidden');
-            }
-            showToast("GST Photo loaded!");
-          };
-          reader.readAsDataURL(file);
-        } else {
-          showToast("Please select a valid image or PDF file.");
-        }
-      } catch (e) {
-        showToast("Could not load file.");
-      }
-    }
-
-    function clearGstDoc() {
-      const input = document.getElementById('gst-doc-upload');
-      const layer = document.getElementById('gst-doc-layer');
-      const canvas = document.getElementById('gst-doc-canvas');
-      const img = document.getElementById('gst-doc-img');
-      hasGstFile = false;
-      if (input) input.value = "";
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
-        canvas.classList.add("hidden");
-      }
-      if (img) {
-        img.removeAttribute("src");
-        img.classList.add("hidden");
-      }
-      if (layer) layer.style.display = "none";
-      showToast("GST file removed.");
-    }
-
-    function renderGstOverlays() {
-      const layer = document.getElementById('gst-overlay-layer');
-      if (!layer) return;
-      layer.innerHTML = "";
-      const baseColor = document.getElementById('g-font-color')?.value || "#111827";
-
-      gstFields.forEach(f => {
-        const inputEl = document.getElementById(f.id);
-        const fontEl = document.getElementById(f.fontId);
-        const val = inputEl ? inputEl.value : "";
-        const fieldFontSize = Math.max(8, Math.min(72, Number(fontEl?.value) || f.defaultFont || 18));
-        const pos = gstPositions[f.id] || { x: f.x, y: f.y };
-
-        if (f.hasHeading && f.headingText) {
-          const heading = document.createElement('div');
-          heading.className = 'gst-heading-label';
-          heading.style.left = `${pos.x}px`;
-          heading.style.top = `${f.headingY || (pos.y - 30)}px`;
-          heading.style.fontSize = `${Math.max(14, Math.round(fieldFontSize * 1.1))}px`;
-          heading.style.color = '#111827';
-          heading.textContent = f.headingText;
-          layer.appendChild(heading);
-        }
-        if (!val.trim()) return;
-
-        const box = document.createElement('div');
-        box.id = `gst-box-${f.id}`;
-        box.className = `gst-overlay-item hindi-text ${selectedGstId === f.id ? 'selected' : ''}`;
-        box.style.left = `${pos.x}px`;
-        box.style.top = `${pos.y}px`;
-        box.style.fontSize = `${fieldFontSize}px`;
-        box.style.color = f.color || baseColor;
-        box.style.lineHeight = f.wrapText ? '1.35' : '1.22';
-        if (f.coverWidth) {
-          box.style.minWidth = `${f.coverWidth}px`;
-          box.style.minHeight = `${f.coverHeight || 26}px`;
-        }
-        if (f.wrapText) {
-          box.style.whiteSpace = 'pre-line';
-          box.style.maxWidth = '748px';
-        }
-        box.textContent = val;
-
-        box.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          selectedGstId = f.id;
-          document.querySelectorAll('.gst-overlay-item').forEach(el => el.classList.remove('selected'));
-          box.classList.add('selected');
-          const scaleBox = document.getElementById('letter-scale-box');
-          const rect = scaleBox ? scaleBox.getBoundingClientRect() : null;
-          const currentScale = rect && rect.width ? rect.width / 794 : 1;
-          const pointerX = rect ? (e.clientX - rect.left) / currentScale : pos.x;
-          const pointerY = rect ? (e.clientY - rect.top) / currentScale : pos.y;
-          draggingGstId = f.id;
-          gstDragOffsetX = pointerX - pos.x;
-          gstDragOffsetY = pointerY - pos.y;
-        });
-        layer.appendChild(box);
-      });
-    }
-
     /**
-     * Syncs ALL Registration Certificate fields (Title, Subtitle, Address, Email, Helpline,
-     * Ticket, Customer Name, Aadhar, Account, IFSC, Amount, Fee, Date, English & Tamil
-     * Salutations & Descriptions, Pay Account, Refundable Amount, and Notes) onto
-     * #o-custom-text-layer when an uploaded PDF/Photo is active.
+     * Extracts text content with coordinates from page 1 of the uploaded PDF
+     * and groups nearby items on the same horizontal line so editing is fast.
      */
-    function syncRegFormOverlaysToLayer(forceReplace = false) {
-      if (!hasRegFile) return;
-      const hasManualOrPdfItems = overlayItems.some((item) => !String(item.id || "").startsWith("form_sync_"));
-      if (!forceReplace && (hasManualOrPdfItems || overlayItems.length > 0)) return;
-
-      const getVal = (id, fallback) => (document.getElementById(id)?.value ?? fallback);
-      const getFont = (id, fallback) => Math.max(8, Math.min(72, Number(document.getElementById(id)?.value) || fallback));
-
-      const mapped = [
-        { label: "Title", text: getVal("f-title", "KERALA STATE LOTTERIES").trim(), x: 185, y: 26, fontSize: getFont("fs-title", 24), color: "#2563eb" },
-        { label: "Subtitle", text: getVal("f-subtitle", "Directorate of kerala State Lotteries").trim(), x: 225, y: 60, fontSize: getFont("fs-subtitle", 14), color: "#1e293b" },
-        { label: "Address", text: `Address:-\n${getVal("f-address", "").trim()}`, x: 56, y: 118, fontSize: getFont("fs-address", 12), color: "#111827", wrapText: true },
-        { label: "Email", text: `Email: ${getVal("f-email", "").trim()}`, x: 520, y: 146, fontSize: 12, color: "#111827" },
-        { label: "Helpline No", text: `Helpline No: ${getVal("f-helpline", "").trim()}`, x: 520, y: 170, fontSize: 12, color: "#111827" },
-        { label: "To", text: `To: ${getVal("f-to", "").trim()}`, x: 64, y: 368, fontSize: 13, color: "#111827" },
-        { label: "Ticket Number", text: `Ticket Number: ${getVal("f-ticket", "").trim()}`, x: 64, y: 392, fontSize: getFont("fs-ticket", 13), color: "#111827" },
-        { label: "Customer Name", text: `Customer Name: ${getVal("f-cust-name", "").trim()}`, x: 526, y: 402, fontSize: getFont("fs-cust-name", 13), color: "#111827" },
-        { label: "Aadhar Number", text: `Aadhar Number: ${getVal("f-aadhar", "").trim()}`, x: 64, y: 424, fontSize: 13, color: "#111827" },
-        { label: "Account No", text: `Customer Account No: ${getVal("f-cust-acc", "").trim()}`, x: 526, y: 434, fontSize: 13, color: "#111827" },
-        { label: "Lottery Amount", text: `Lottery Amount: ${getVal("f-amount", "").trim()}`, x: 64, y: 456, fontSize: getFont("fs-amount", 13), color: "#111827" },
-        { label: "IFSC Code", text: `Customer IFSC Code: ${getVal("f-cust-ifsc", "").trim()}`, x: 526, y: 466, fontSize: 13, color: "#111827" },
-        { label: "Registration Fee", text: `Registration Fee: ${getVal("f-reg-fee", "").trim()}`, x: 64, y: 488, fontSize: getFont("fs-reg-fee", 13), color: "#111827" },
-        { label: "Date", text: `Date: ${getVal("f-date", "").trim()}`, x: 526, y: 498, fontSize: getFont("fs-date", 13), color: "#111827" },
-        { label: "English Salutation", text: getVal("f-sal-en", "respected Sir/Mam:").trim(), x: 64, y: 526, fontSize: getFont("fs-sal-en", 11), color: "#111827" },
-        { label: "English Description", text: getVal("f-msg-en", "").trim(), x: 64, y: 548, fontSize: getFont("fs-msg-en", 10), color: "#111827", wrapText: true },
-        { label: "Tamil Salutation", text: getVal("f-sal-hi", "மதிப்பிற்குரிய ஐயா/அம்மா,").trim(), x: 64, y: 612, fontSize: getFont("fs-sal-hi", 11), color: "#111827" },
-        { label: "Tamil Description", text: getVal("f-msg-hi", "").trim(), x: 64, y: 634, fontSize: getFont("fs-msg-hi", 10), color: "#111827", wrapText: true },
-        { label: "Pay At This Account", text: "Pay At This Account:", x: 64, y: 744, fontSize: 13, color: "#111827" },
-        { label: "Pay Name", text: `Name: ${getVal("f-pay-name", "").trim()}`, x: 64, y: 766, fontSize: getFont("fs-pay-name", 13), color: "#111827" },
-        { label: "Pay A/C No", text: `A/C No: ${getVal("f-pay-acc", "").trim()}`, x: 64, y: 790, fontSize: 13, color: "#111827" },
-        { label: "Pay IFSC Code", text: `IFSC Code: ${getVal("f-pay-ifsc", "").trim()}`, x: 64, y: 814, fontSize: 13, color: "#111827" },
-        { label: "Refundable Amount", text: getVal("f-refundable", "Refundable amount 6,000").trim(), x: 486, y: 858, fontSize: getFont("fs-refundable", 14), color: "#111827" },
-        { label: "Note 1", text: getVal("f-note-1", "").trim(), x: 64, y: 1036, fontSize: 11.5, color: "#dc2626" },
-        { label: "Note 2", text: getVal("f-note-2", "").trim(), x: 64, y: 1054, fontSize: 11.5, color: "#dc2626" },
-        { label: "Note 3", text: getVal("f-note-3", "").trim(), x: 64, y: 1072, fontSize: 11.5, color: "#dc2626" }
-      ];
-
-      overlayItems = mapped.map((m, idx) => ({
-        id: `form_sync_${idx}`,
-        label: m.label,
-        text: m.text,
-        fontSize: m.fontSize,
-        color: m.color,
-        x: m.x,
-        y: m.y,
-        wrapText: Boolean(m.wrapText)
-      }));
-      renderOverlayItems();
-    }
-
     async function extractPdfTextBlocksFromBuffer(arrayBuffer) {
       if (!window.pdfjsLib || !arrayBuffer) return;
+
       const bufferCopy = arrayBuffer.slice(0);
       const pdfDoc = await window.pdfjsLib.getDocument({ data: bufferCopy }).promise;
       const page = await pdfDoc.getPage(1);
@@ -1000,30 +478,49 @@ Thiruvananthapuram, Kerala 695033</div>
       const scale = Math.min(794 / unscaledViewport.width, 1123 / unscaledViewport.height);
       const viewport = page.getViewport({ scale });
       const textContent = await page.getTextContent();
+
       const offsetX = Math.round((794 - viewport.width) / 2);
       const offsetY = Math.round((1123 - viewport.height) / 2);
-      const rawItems = [];
 
+      const rawItems = [];
       (textContent.items || []).forEach((txtItem) => {
         const str = (txtItem.str || "").trim().replace(/\s+/g, " ");
         if (!str) return;
+
+        // PDF transform: [scaleX, skewY, skewX, scaleY, tx, ty]
         const tx = txtItem.transform ? txtItem.transform[4] : 0;
         const ty = txtItem.transform ? txtItem.transform[5] : 0;
         const rawFontHeight = txtItem.transform ? Math.abs(txtItem.transform[3] || txtItem.transform[0] || 12) : 12;
+
         const mappedX = tx * scale;
         const mappedY = viewport.height - ty * scale;
         const fontSizePx = Math.max(10, Math.min(36, Math.round(rawFontHeight * scale)));
+
         const xPx = Math.max(0, Math.min(740, Math.round(offsetX + mappedX)));
         const yPx = Math.max(0, Math.min(1080, Math.round(offsetY + mappedY - fontSizePx * 0.85)));
-        rawItems.push({ text: str, fontSize: fontSizePx, color: "#111827", x: xPx, y: yPx });
+
+        rawItems.push({
+          text: str,
+          fontSize: fontSizePx,
+          color: "#111827",
+          x: xPx,
+          y: yPx
+        });
       });
 
-      rawItems.sort((a, b) => Math.abs(a.y - b.y) > 8 ? a.y - b.y : a.x - b.x);
+      // Sort top-to-bottom, then left-to-right
+      rawItems.sort((a, b) => {
+        if (Math.abs(a.y - b.y) > 8) return a.y - b.y;
+        return a.x - b.x;
+      });
+
+      // Group items that lie on the same line and are close horizontally
       const groupedLines = [];
       rawItems.forEach((item) => {
         const lastLine = groupedLines[groupedLines.length - 1];
         const sameLine = lastLine && Math.abs(lastLine.y - item.y) <= Math.max(12, Math.round(lastLine.fontSize * 0.9));
         const reasonableGap = lastLine && (item.x - lastLine._endX) <= 180 && item.x >= lastLine.x - 15;
+
         if (sameLine && reasonableGap) {
           const needsSpace = !lastLine.text.endsWith(" ") && !item.text.startsWith(" ");
           lastLine.text += (needsSpace ? " " : "") + item.text;
@@ -1041,21 +538,31 @@ Thiruvananthapuram, Kerala 695033</div>
         }
       });
 
-      if (groupedLines.length > 0) {
-        overlayItems = groupedLines.map((line) => ({
+      const extracted = [];
+      const seenKeys = new Set();
+
+      groupedLines.forEach((line) => {
+        const cleanText = line.text.trim().replace(/\s+/g, " ");
+        if (!cleanText) return;
+
+        const dedupKey = `${Math.round(line.x / 8)}_${Math.round(line.y / 8)}_${cleanText.toLowerCase()}`;
+        if (seenKeys.has(dedupKey)) return;
+        seenKeys.add(dedupKey);
+
+        extracted.push({
           id: line.id,
-          text: line.text.trim(),
+          text: cleanText,
           fontSize: line.fontSize,
           color: line.color,
           x: line.x,
           y: line.y,
           fromPdf: true
-        }));
-        selectedOverlayId = overlayItems[0].id;
-        renderOverlayItems();
-      } else {
-        syncRegFormOverlaysToLayer(true);
-      }
+        });
+      });
+
+      overlayItems = extracted;
+      selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+      renderOverlayItems();
     }
 
     async function extractPdfTextBlocks() {
@@ -1063,15 +570,25 @@ Thiruvananthapuram, Kerala 695033</div>
         showToast("Pehle ek PDF file upload karein!");
         return;
       }
-      await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
-      showToast("PDF text boxes ready!");
+      try {
+        showToast("Extracting editable text from PDF...");
+        await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+        showToast("PDF text boxes ready! Edit ya Remove karein.");
+      } catch (e) {
+        showToast("PDF se text extract nahi ho saka.");
+      }
     }
 
+    /**
+     * When a PDF or Photo is uploaded, hides the built-in template elements so the
+     * uploaded file itself acts as the exact sheet; otherwise shows the built-in template.
+     */
     function syncBaseTemplateVisibility(hasUploadedDoc) {
       const sheet = document.getElementById("letter-sheet");
       const wm = document.getElementById("o-default-watermark");
       const content = document.getElementById("o-default-content");
       const notes = document.getElementById("o-default-notes");
+
       if (hasUploadedDoc) {
         if (sheet) {
           sheet.style.backgroundColor = "#ffffff";
@@ -1097,6 +614,7 @@ Thiruvananthapuram, Kerala 695033</div>
       const layer = document.getElementById("o-doc-layer");
       const opacityEl = document.getElementById("f-doc-opacity");
       if (!layer || !opacityEl) return;
+
       layer.style.zIndex = "2";
       layer.style.opacity = opacityEl.value;
     }
@@ -1105,6 +623,7 @@ Thiruvananthapuram, Kerala 695033</div>
       const layer = document.getElementById("o-custom-text-layer");
       const listEl = document.getElementById("custom-text-list");
       if (!layer || !listEl) return;
+
       layer.innerHTML = "";
       listEl.innerHTML = "";
 
@@ -1117,13 +636,12 @@ Thiruvananthapuram, Kerala 695033</div>
         box.style.top = `${item.y}px`;
         box.style.fontSize = `${item.fontSize}px`;
         box.style.color = item.color;
-        if (item.wrapText) {
-          box.style.whiteSpace = "pre-line";
-          box.style.maxWidth = `${Math.min(675, 750 - item.x)}px`;
-        }
         if (isMovableRefundable) {
           box.style.cursor = "move";
           box.style.touchAction = "none";
+        }
+        if (item.wrapText) {
+          box.style.maxWidth = `${Math.min(675, 750 - item.x)}px`;
         }
         box.textContent = item.text;
 
@@ -1146,10 +664,13 @@ Thiruvananthapuram, Kerala 695033</div>
         box.addEventListener("pointerdown", (e) => {
           if (box.contentEditable === "true") return;
           e.stopPropagation();
-          selectedOverlayId = item.id;
-          document.querySelectorAll(".placed-text-item").forEach((el) => el.classList.remove("selected"));
-          box.classList.add("selected");
-          renderOverlayListOnly();
+          if (selectedOverlayId !== item.id) {
+            selectedOverlayId = item.id;
+            document.querySelectorAll(".placed-text-item").forEach((el) => el.classList.remove("selected"));
+            box.classList.add("selected");
+            renderOverlayListOnly();
+          }
+
           if (isMovableRefundable) {
             const scaleBox = document.getElementById("letter-scale-box");
             const rect = scaleBox ? scaleBox.getBoundingClientRect() : null;
@@ -1161,95 +682,127 @@ Thiruvananthapuram, Kerala 695033</div>
             dragOffsetY = pointerY - item.y;
           }
         });
+
         layer.appendChild(box);
       });
+
       renderOverlayListOnly();
     }
 
     function handleGlobalPointerMove(e) {
+      if (!draggingRefundableId) return;
+      const item = overlayItems.find((x) => x.id === draggingRefundableId);
+      const box = document.getElementById(`overlay-box-${draggingRefundableId}`);
       const scaleBox = document.getElementById("letter-scale-box");
-      if (!scaleBox) return;
+      if (!item || !box || !scaleBox) return;
+
       const rect = scaleBox.getBoundingClientRect();
       const currentScale = rect.width ? rect.width / 794 : 1;
+      const rawX = (e.clientX - rect.left) / currentScale - dragOffsetX;
+      const rawY = (e.clientY - rect.top) / currentScale - dragOffsetY;
 
-      if (draggingRefundableId) {
-        const item = overlayItems.find((x) => x.id === draggingRefundableId);
-        const box = document.getElementById(`overlay-box-${draggingRefundableId}`);
-        if (!item || !box) return;
-        const rawX = (e.clientX - rect.left) / currentScale - dragOffsetX;
-        const rawY = (e.clientY - rect.top) / currentScale - dragOffsetY;
-        item.x = Math.round(Math.max(0, Math.min(794 - box.offsetWidth - 8, rawX)));
-        item.y = Math.round(Math.max(0, Math.min(1123 - box.offsetHeight - 8, rawY)));
-        box.style.left = `${item.x}px`;
-        box.style.top = `${item.y}px`;
-      }
+      const maxX = Math.max(0, 794 - box.offsetWidth - 8);
+      const maxY = Math.max(0, 1123 - box.offsetHeight - 8);
 
-      if (draggingGstId) {
-        const box = document.getElementById(`gst-box-${draggingGstId}`);
-        if (!box) return;
-        const rawX = (e.clientX - rect.left) / currentScale - gstDragOffsetX;
-        const rawY = (e.clientY - rect.top) / currentScale - gstDragOffsetY;
-        const nx = Math.round(Math.max(0, Math.min(794 - box.offsetWidth - 4, rawX)));
-        const ny = Math.round(Math.max(0, Math.min(1123 - box.offsetHeight - 4, rawY)));
-        gstPositions[draggingGstId] = { x: nx, y: ny };
-        box.style.left = `${nx}px`;
-        box.style.top = `${ny}px`;
-      }
+      item.x = Math.round(Math.max(0, Math.min(maxX, rawX)));
+      item.y = Math.round(Math.max(0, Math.min(maxY, rawY)));
+
+      box.style.left = `${item.x}px`;
+      box.style.top = `${item.y}px`;
     }
 
     function handleGlobalPointerUp() {
       draggingRefundableId = null;
-      draggingGstId = null;
     }
 
     function renderOverlayListOnly() {
       const listEl = document.getElementById("custom-text-list");
       if (!listEl) return;
       listEl.innerHTML = "";
+
       overlayItems.forEach((item, index) => {
         const row = document.createElement("div");
-        row.className = `p-2 rounded-lg border text-xs space-y-1.5 ${item.id === selectedOverlayId ? "border-blue-500 bg-blue-50/60" : "border-slate-200 bg-white"}`;
+        row.className = `p-2 rounded-lg border text-xs space-y-1.5 ${
+          item.id === selectedOverlayId ? "border-blue-500 bg-blue-50/60" : "border-slate-200 bg-white"
+        }`;
+
         const topRow = document.createElement("div");
         topRow.className = "flex items-center justify-between gap-2";
-        const labelSpan = document.createElement("span");
-        labelSpan.className = "font-semibold text-slate-800";
-        labelSpan.textContent = item.label || `Text #${index + 1}`;
+
+        const titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "font-semibold text-left text-slate-800 truncate flex-1 cursor-pointer";
+        titleBtn.textContent = `Text #${index + 1}`;
+        titleBtn.onclick = () => {
+          selectedOverlayId = item.id;
+          document.querySelectorAll(".placed-text-item").forEach((el) => {
+            el.classList.toggle("selected", el.id === `overlay-box-${item.id}`);
+          });
+          renderOverlayListOnly();
+        };
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer";
         delBtn.textContent = "Remove";
         delBtn.onclick = () => {
           overlayItems = overlayItems.filter((x) => x.id !== item.id);
-          if (selectedOverlayId === item.id) selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+          if (selectedOverlayId === item.id) {
+            selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
+          }
           renderOverlayItems();
         };
-        topRow.appendChild(labelSpan);
+
+        topRow.appendChild(titleBtn);
         topRow.appendChild(delBtn);
 
         const textInput = document.createElement("input");
         textInput.type = "text";
         textInput.value = item.text;
         textInput.className = "w-full px-2 py-1 text-xs border border-slate-300 rounded hindi-text";
+        textInput.onfocus = () => {
+          selectedOverlayId = item.id;
+          document.querySelectorAll(".placed-text-item").forEach((el) => {
+            el.classList.toggle("selected", el.id === `overlay-box-${item.id}`);
+          });
+        };
         textInput.oninput = () => {
           item.text = textInput.value;
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.textContent = item.text;
         };
 
+        const styleRow = document.createElement("div");
+        styleRow.className = "flex items-center gap-2";
+
         const sizeInput = document.createElement("input");
         sizeInput.type = "number";
-        sizeInput.min = "8";
+        sizeInput.min = "10";
         sizeInput.max = "64";
         sizeInput.value = item.fontSize;
-        sizeInput.className = "w-20 px-1.5 py-0.5 text-xs border border-slate-300 rounded";
+        sizeInput.className = "w-16 px-1.5 py-0.5 text-xs border border-slate-300 rounded";
         sizeInput.oninput = () => {
-          item.fontSize = Number(sizeInput.value) || 14;
+          item.fontSize = Number(sizeInput.value) || 16;
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.style.fontSize = `${item.fontSize}px`;
         };
+
+        const colorInput = document.createElement("input");
+        colorInput.type = "color";
+        colorInput.value = item.color;
+        colorInput.className = "w-8 h-6 p-0 border border-slate-300 rounded cursor-pointer";
+        colorInput.oninput = () => {
+          item.color = colorInput.value;
+          const targetBox = document.getElementById(`overlay-box-${item.id}`);
+          if (targetBox) targetBox.style.color = item.color;
+        };
+
+        styleRow.appendChild(sizeInput);
+        styleRow.appendChild(colorInput);
+
         row.appendChild(topRow);
         row.appendChild(textInput);
-        row.appendChild(sizeInput);
+        row.appendChild(styleRow);
         listEl.appendChild(row);
       });
     }
@@ -1259,34 +812,123 @@ Thiruvananthapuram, Kerala 695033</div>
       const sizeEl = document.getElementById("f-text-size");
       const colorEl = document.getElementById("f-text-color");
       const rawText = textarea ? textarea.value.trim() : "";
-      if (!rawText) return showToast("Pehle text likhein!");
-      const id = `txt_${Date.now()}`;
-      overlayItems.push({ id, text: rawText, fontSize: Number(sizeEl?.value) || 14, color: colorEl?.value || "#111827", x: 80, y: 140 });
+
+      if (!rawText) {
+        showToast("Pehle text likhein!");
+        return;
+      }
+
+      const id = `txt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const offset = (overlayItems.length % 10) * 24;
+      overlayItems.push({
+        id,
+        text: rawText,
+        fontSize: Number(sizeEl?.value) || 16,
+        color: colorEl?.value || "#111827",
+        x: 60 + offset,
+        y: 120 + offset
+      });
       selectedOverlayId = id;
-      textarea.value = "";
+      if (textarea) textarea.value = "";
       renderOverlayItems();
+      showToast("Text added! Double-click ya list se edit karein.");
     }
 
     function insertPresetLetterFields() {
-      syncRegFormOverlaysToLayer(true);
-      showToast("All letter fields loaded on sheet!");
+      const presets = [
+        { label: "Address Header", text: "Address:-", x: 56, y: 120 },
+        { label: "Address Line 1", text: "1st Floor, Vikas Bhavan,", x: 56, y: 138 },
+        { label: "Address Line 2", text: "Brigadier Rd, University of Kerala", x: 56, y: 156 },
+        { label: "Address Line 3", text: "Thiruvananthapuram, Kerala 695033", x: 56, y: 174 },
+        { label: "Email", text: "Email: Kl9014092@gmail.com", x: 520, y: 152 },
+        { label: "Helpline No", text: "Helpline No: +919695955273", x: 520, y: 174 },
+        { label: "Ticket Number", text: "Ticket Number: KL 172110", x: 64, y: 392 },
+        { label: "Customer Name", text: "Customer Name: ", x: 526, y: 402 },
+        { label: "Aadhar Number", text: "Aadhar Number: XXXXXXXXXXXX", x: 64, y: 424 },
+        { label: "Account No", text: "Customer Account No: 6737", x: 526, y: 434 },
+        { label: "Lottery Amount", text: "Lottery Amount: ₹ 12,00,000/-", x: 64, y: 456 },
+        { label: "IFSC Code", text: "Customer IFSC Code: SBIN0075048", x: 526, y: 466 },
+        { label: "Registration Fee", text: "Registration Fee: ₹ 6,999/-", x: 64, y: 488 },
+        { label: "Date", text: "Date: 24/11/2026", x: 526, y: 498 },
+        { label: "English Sir/Mam", text: "respected Sir/Mam:", x: 64, y: 530, singleLine: true },
+        { label: "English Message", text: "There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.", x: 64, y: 552, wrapText: true },
+        { label: "Tamil Salutation", text: "மதிப்பிற்குரிய ஐயா/அம்மா,", x: 64, y: 616, singleLine: true },
+        { label: "Tamil Message", text: "கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.", x: 64, y: 638, wrapText: true },
+        { label: "Pay At This Account", text: "Pay At This Account:", x: 64, y: 744 },
+        { label: "Pay Name", text: "Name: K MURWGESAN", x: 64, y: 766 },
+        { label: "Pay A/C No", text: "A/C No: XXXXXXXX6445", x: 64, y: 790 },
+        { label: "Pay IFSC Code", text: "IFSC Code: SBINXXX0548", x: 64, y: 814 },
+        { label: "Refundable Amount", text: "Refundable amount 6,000", x: 540, y: 868 },
+        { label: "Note Heading", text: "Note :-", x: 56, y: 1020, noteHeading: true },
+        { label: "Note 1", text: "1. Registration fee is applicable by Kerala Govt for prize money above Rs. 4 lakh.", x: 80, y: 1042, noteItem: true },
+        { label: "Note 2", text: "2. No charge are deducted from the prize money.", x: 80, y: 1062, noteItem: true },
+        { label: "Note 3", text: "3. Registration charge cash deposit are not allowed.", x: 80, y: 1082, noteItem: true }
+      ];
+
+      const payNameVal = (document.getElementById("f-pay-name")?.value || "K MURWGESAN").trim();
+      const payAccVal = (document.getElementById("f-pay-acc")?.value || "XXXXXXXX6445").trim();
+      const payIfscVal = (document.getElementById("f-pay-ifsc")?.value || "SBINXXX0548").trim();
+
+      presets.forEach((p) => {
+        if (p.label === "Pay Name") p.text = `Name: ${payNameVal}`;
+        if (p.label === "Pay A/C No") p.text = `A/C No: ${payAccVal}`;
+        if (p.label === "Pay IFSC Code") p.text = `IFSC Code: ${payIfscVal}`;
+        if (p.label === "Refundable Amount") {
+          p.x = 486;
+          p.y = 858;
+        }
+      });
+
+      const baseSize = Number(document.getElementById("f-text-size")?.value) || 14;
+      const colorVal = document.getElementById("f-text-color")?.value || "#111827";
+
+      presets.forEach((p, idx) => {
+        const isLongMsg = p.label === "English Message" || p.label === "Tamil Message";
+        const isNote = Boolean(p.noteHeading || p.noteItem);
+        overlayItems.push({
+          id: `preset_${Date.now()}_${idx}`,
+          label: p.label,
+          text: p.text,
+          fontSize: p.singleLine
+            ? 12
+            : (isLongMsg ? Math.min(11.5, baseSize) : (p.noteHeading ? 13.5 : (p.noteItem ? 12 : baseSize))),
+          color: isNote ? "#dc2626" : colorVal,
+          x: p.x,
+          y: p.y,
+          wrapText: Boolean(p.wrapText)
+        });
+      });
+
+      selectedOverlayId = overlayItems.length ? overlayItems[overlayItems.length - 1].id : null;
+      renderOverlayItems();
+      showToast("Letter fields added! Double-click ya list se edit karein.");
     }
 
     function deleteSelectedText() {
-      if (!selectedOverlayId) return;
+      if (!selectedOverlayId) {
+        showToast("Koi text box select karein.");
+        return;
+      }
       overlayItems = overlayItems.filter((item) => item.id !== selectedOverlayId);
       selectedOverlayId = overlayItems.length ? overlayItems[0].id : null;
       renderOverlayItems();
+      showToast("Selected text deleted.");
     }
 
+    /**
+     * Scales the 794px-wide A4 sheet so it fits inside smaller preview containers
+     * without horizontal overflow while preserving A4 aspect ratio.
+     */
     function updatePreviewScale() {
       const scaleBox = document.getElementById("letter-scale-box");
       const stage = scaleBox ? scaleBox.parentElement : null;
       if (!scaleBox || !stage) return;
+
       const baseWidth = 794;
       const baseHeight = 1123;
       const availableWidth = Math.max(260, stage.clientWidth - 24);
       const scale = Math.min(1, availableWidth / baseWidth);
+
       scaleBox.style.transform = `scale(${scale})`;
       scaleBox.style.width = `${baseWidth}px`;
       scaleBox.style.height = `${baseHeight}px`;
@@ -1299,53 +941,58 @@ Thiruvananthapuram, Kerala 695033</div>
       const canvas = document.getElementById("o-doc-canvas");
       const img = document.getElementById("o-doc-img");
       if (!file || !layer || !canvas || !img) return;
-      if (file.type === "application/pdf" && window.pdfjsLib) {
-        const arrayBuffer = await file.arrayBuffer();
-        lastUploadedPdfBuffer = arrayBuffer.slice(0);
-        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const page = await pdfDoc.getPage(1);
-        const viewport = page.getViewport({ scale: 1.5 });
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        img.classList.add("hidden");
-        img.removeAttribute("src");
-        canvas.classList.remove("hidden");
-        hasRegFile = true;
-        if (currentMode === 'reg') {
+
+      try {
+        if (file.type === "application/pdf" && window.pdfjsLib) {
+          showToast("Loading PDF page...");
+          const arrayBuffer = await file.arrayBuffer();
+          lastUploadedPdfBuffer = arrayBuffer.slice(0);
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const page = await pdfDoc.getPage(1);
+          const viewport = page.getViewport({ scale: 1.5 });
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          img.classList.add("hidden");
+          img.removeAttribute("src");
+          canvas.classList.remove("hidden");
           layer.style.display = "block";
           syncBaseTemplateVisibility(true);
           applyDocLayerModeAndOpacity();
-        }
-        await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
-        showToast("PDF loaded! Sab fields sync ho gaye.");
-      } else if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          canvas.classList.add("hidden");
-          img.src = reader.result;
-          img.classList.remove("hidden");
-          hasRegFile = true;
-          if (currentMode === 'reg') {
+          await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+          showToast("PDF loaded! Text edit/remove karein aur PDF download karein.");
+        } else if (file.type.startsWith("image/")) {
+          lastUploadedPdfBuffer = null;
+          const reader = new FileReader();
+          reader.onload = () => {
+            canvas.classList.add("hidden");
+            img.src = reader.result;
+            img.classList.remove("hidden");
             layer.style.display = "block";
             syncBaseTemplateVisibility(true);
             applyDocLayerModeAndOpacity();
-            syncRegFormOverlaysToLayer(true);
-          }
-          showToast("Photo loaded! Sab fields sync ho gaye.");
-        };
-        reader.readAsDataURL(file);
+            if (!overlayItems.length) {
+              insertPresetLetterFields();
+            }
+            showToast("Photo loaded! Ab text edit/drag karein aur PDF download karein.");
+          };
+          reader.readAsDataURL(file);
+        } else {
+          showToast("Please select a PDF or image file.");
+        }
+      } catch (err) {
+        showToast("Could not read uploaded file.");
       }
     }
 
     function clearUploadedDoc() {
-      hasRegFile = false;
-      lastUploadedPdfBuffer = null;
       const input = document.getElementById("f-doc-upload");
       const layer = document.getElementById("o-doc-layer");
       const canvas = document.getElementById("o-doc-canvas");
       const img = document.getElementById("o-doc-img");
+      lastUploadedPdfBuffer = null;
       if (input) input.value = "";
       if (canvas) {
         const ctx = canvas.getContext("2d");
@@ -1357,7 +1004,8 @@ Thiruvananthapuram, Kerala 695033</div>
         img.classList.add("hidden");
       }
       if (layer) layer.style.display = "none";
-      if (currentMode === 'reg') syncBaseTemplateVisibility(false);
+      syncBaseTemplateVisibility(false);
+      showToast("Uploaded PDF / Photo removed.");
     }
 
     function showToast(message) {
@@ -1366,49 +1014,61 @@ Thiruvananthapuram, Kerala 695033</div>
       text.textContent = message;
       box.style.display = "block";
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { box.style.display = "none"; }, 2800);
+      window.__toastTimer = setTimeout(() => {
+        box.style.display = "none";
+      }, 2800);
     }
 
     function initLiveBindings() {
-      initRegBindings();
-      initGstBindings();
+      fieldPairs.forEach(([inputId, outputId]) => {
+        const inputEl = document.getElementById(inputId);
+        const outputEl = document.getElementById(outputId);
+        if (!inputEl || !outputEl) return;
+
+        defaultValues[inputId] = inputEl.value;
+        outputEl.textContent = inputEl.value;
+
+        inputEl.addEventListener("input", () => {
+          outputEl.textContent = inputEl.value;
+        });
+      });
+
+      const docUploadEl = document.getElementById("f-doc-upload");
+      const docOpacityEl = document.getElementById("f-doc-opacity");
+      if (docUploadEl) docUploadEl.addEventListener("change", handleDocUpload);
+      if (docOpacityEl) docOpacityEl.addEventListener("input", applyDocLayerModeAndOpacity);
+
       syncBaseTemplateVisibility(false);
       renderOverlayItems();
+
       updatePreviewScale();
     }
 
     function resetAllFields() {
-      if (currentMode === 'gst') {
-        resetGstPositions();
-      } else {
-        regFieldPairs.forEach(([inputId, outputId, fontId]) => {
-          const inputEl = document.getElementById(inputId);
-          const outputEl = document.getElementById(outputId);
-          if (inputEl && outputEl) {
-            inputEl.value = defaultValues[inputId] ?? "";
-            outputEl.textContent = inputEl.value;
-          }
-          if (fontId && outputEl) {
-            const fontEl = document.getElementById(fontId);
-            if (fontEl) {
-              fontEl.value = defaultFontSizes[fontId] ?? "13";
-              outputEl.style.fontSize = `${Number(fontEl.value)}px`;
-            }
-          }
-        });
-        overlayItems = [];
-        selectedOverlayId = null;
-        renderOverlayItems();
-        clearUploadedDoc();
-      }
+      fieldPairs.forEach(([inputId, outputId]) => {
+        const inputEl = document.getElementById(inputId);
+        const outputEl = document.getElementById(outputId);
+        if (inputEl && outputEl) {
+          inputEl.value = defaultValues[inputId] ?? "";
+          outputEl.textContent = inputEl.value;
+        }
+      });
+
+      overlayItems = [];
+      selectedOverlayId = null;
+      renderOverlayItems();
+
+      clearUploadedDoc();
+      updatePreviewScale();
+      showToast("All fields reset to default.");
     }
 
     async function exportLetterPDF() {
       const btn = document.getElementById("download-btn");
       const sheet = document.getElementById("letter-sheet");
       const scaleBox = document.getElementById("letter-scale-box");
-      const docCanvas = document.getElementById(currentMode === 'gst' ? "gst-doc-canvas" : "o-doc-canvas");
-      const docImg = document.getElementById(currentMode === 'gst' ? "gst-doc-img" : "o-doc-img");
+      const docCanvas = document.getElementById("o-doc-canvas");
+      const docImg = document.getElementById("o-doc-img");
       const headerLogo = document.getElementById("o-header-logo");
       const headerLogoFallback = document.getElementById("o-header-logo-fallback");
       const prevTransform = scaleBox ? scaleBox.style.transform : "";
@@ -1419,23 +1079,20 @@ Thiruvananthapuram, Kerala 695033</div>
       try {
         btn.disabled = true;
         btn.textContent = "Generating PDF...";
-
-        if (currentMode === 'reg' && hasRegFile) {
-          syncRegFormOverlaysToLayer(true);
-        }
-
         if (scaleBox) scaleBox.style.transform = "scale(1)";
         if (sheet) {
           sheet.classList.add("exporting-pdf");
           sheet.style.border = "none";
         }
 
+        // Swap external logo image to inline SVG during capture to prevent canvas tainting
         if (headerLogo && headerLogoFallback && headerLogo.style.display !== "none") {
           headerLogo.style.display = "none";
           headerLogoFallback.classList.remove("hidden");
           swappedHeaderLogo = true;
         }
 
+        // Convert rendered PDF canvas to an <img> during export so html2canvas captures it reliably
         if (docCanvas && !docCanvas.classList.contains("hidden") && docCanvas.width > 0 && docCanvas.height > 0) {
           tempCanvasImg = document.createElement("img");
           tempCanvasImg.src = docCanvas.toDataURL("image/png");
@@ -1455,7 +1112,6 @@ Thiruvananthapuram, Kerala 695033</div>
         const canvas = await html2canvas(sheet, {
           scale: 2,
           useCORS: true,
-          allowTaint: false,
           backgroundColor: "#ffffff",
           x: 0,
           y: 0,
@@ -1468,18 +1124,28 @@ Thiruvananthapuram, Kerala 695033</div>
         });
 
         const imgData = canvas.toDataURL("image/png");
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const jspdfLib = window.jspdf;
+        if (!jspdfLib || !jspdfLib.jsPDF) {
+          throw new Error("jsPDF library not loaded");
+        }
+        const { jsPDF } = jspdfLib;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = (canvas.height * pageWidth) / canvas.width;
+
         pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
 
         const ticketEl = document.getElementById("f-ticket") || document.getElementById("o-ticket");
         const ticket = ((ticketEl ? (ticketEl.value || ticketEl.textContent) : "") || "Lottery_Registration_Letter")
           .trim()
           .replace(/[^a-zA-Z0-9_-]+/g, "_");
-        const filename = currentMode === 'gst' ? `GST_Certificate_${Date.now()}.pdf` : `${ticket}_Registration_Letter.pdf`;
 
+        const filename = `${ticket}_Registration_Letter.pdf`;
         const pdfBlob = pdf.output("blob");
         const blobUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
@@ -1489,6 +1155,7 @@ Thiruvananthapuram, Kerala 695033</div>
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+
         showToast("PDF downloaded successfully!");
       } catch (err) {
         console.error("PDF export error:", err);
@@ -1498,7 +1165,9 @@ Thiruvananthapuram, Kerala 695033</div>
           headerLogo.style.display = "";
           headerLogoFallback.classList.add("hidden");
         }
-        if (tempCanvasImg && tempCanvasImg.parentNode) tempCanvasImg.parentNode.removeChild(tempCanvasImg);
+        if (tempCanvasImg && tempCanvasImg.parentNode) {
+          tempCanvasImg.parentNode.removeChild(tempCanvasImg);
+        }
         if (docCanvas && docCanvas.width > 0 && docCanvas.height > 0 && (!docImg || docImg.classList.contains("hidden"))) {
           docCanvas.classList.remove("hidden");
         }
