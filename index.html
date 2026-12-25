@@ -1,18 +1,19 @@
-<!DOCTYPE html><html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Editable Lottery Registration &amp; GST Certificate</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       background-color: #e2e8f0;
     }
-
     #toast-box {
       display: none;
       position: fixed;
@@ -20,7 +21,6 @@
       right: 20px;
       z-index: 9999;
     }
-
     .letter-sheet {
       width: 794px;
       height: 1123px;
@@ -35,7 +35,6 @@
       flex-direction: column;
       justify-content: space-between;
     }
-
     .watermark-emblem {
       position: absolute;
       top: 52%;
@@ -47,12 +46,10 @@
       z-index: 1;
       text-align: center;
     }
-
     .letter-content {
       position: relative;
       z-index: 2;
     }
-
     .uploaded-doc-layer {
       position: absolute;
       inset: 0;
@@ -60,21 +57,18 @@
       pointer-events: none;
       display: none;
     }
-
     .uploaded-doc-layer canvas,
     .uploaded-doc-layer img {
       width: 100%;
       height: 100%;
       object-fit: contain;
     }
-
     .custom-text-overlay-layer {
       position: absolute;
       inset: 0;
       z-index: 6;
       pointer-events: none;
     }
-
     .placed-text-item {
       position: absolute;
       pointer-events: auto;
@@ -89,18 +83,15 @@
       line-height: 1.25;
       user-select: none;
     }
-
     .placed-text-item.wrapped-text {
       white-space: normal;
       max-width: 665px;
       line-height: 1.32;
     }
-
     .placed-text-item.selected {
       border: 1.5px solid #2563eb;
-      background: rgba(239, 246, 255, 0.92);
+      background: rgba(239, 246, 255, 0.95);
     }
-
     .placed-text-item.editing {
       cursor: text;
       user-select: text;
@@ -109,16 +100,19 @@
       min-width: 120px;
       outline: none;
     }
-
-    .exporting-pdf .placed-text-item {
+    .exporting-pdf .placed-text-item,
+    .exporting-pdf .gst-overlay-item,
+    .exporting-pdf .gst-heading-label {
       border: none !important;
       background: transparent !important;
     }
-
+    .exporting-pdf .gst-overlay-item,
+    .exporting-pdf .gst-heading-label {
+      background: #ffffff !important;
+    }
     .hindi-text {
       font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
     }
-
     .single-line-notice {
       white-space: normal;
       overflow: visible;
@@ -126,13 +120,11 @@
       font-size: 9.2px;
       line-height: 1.32;
     }
-
     .salutation-one-line {
       white-space: nowrap;
       font-size: 11px;
       line-height: 1.25;
     }
-
     .preview-stage {
       position: relative;
       width: 100%;
@@ -142,14 +134,12 @@
       align-items: flex-start;
       overflow: hidden;
     }
-
     .letter-scale-box {
       transform-origin: top center;
       width: 794px;
       height: 1123px;
       flex-shrink: 0;
     }
-
     .gst-overlay-item {
       position: absolute;
       pointer-events: auto;
@@ -165,12 +155,10 @@
       line-height: 1.22;
       user-select: none;
     }
-
     .gst-overlay-item.selected {
       border: 1.5px solid #16a34a;
       background: #f0fdf4;
     }
-
     .gst-heading-label {
       position: absolute;
       pointer-events: none;
@@ -180,56 +168,33 @@
       background: #ffffff;
       padding: 0 2px;
     }
-
-    .exporting-pdf .gst-overlay-item,
-    .exporting-pdf .gst-heading-label {
-      border: none !important;
-      background: #ffffff !important;
-    }
   </style>
-<style data-bard-injected="true">
-@media screen {
-    html {
-        background-color: #ffffff;
-    }
-    body {
-        padding: 8px 0 24px 0;
-    }
-}
-@media screen and (prefers-color-scheme: dark) {
-    html {
-        background-color: #1f1f1f;
-    }
-}
-@media screen and (max-width: 600px) {
-    body {
-        padding: 4px 0 16px 0;
-        margin: 0 auto;
-    }
-}
-</style></head>
+</head>
 <body class="min-h-screen p-3 sm:p-6">
 
+  <!-- Toast Notification -->
   <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
     <span id="toast-message">PDF downloaded successfully!</span>
   </div>
 
+  <!-- Mode Switcher Tabs -->
   <div class="max-w-7xl mx-auto mb-4 flex flex-wrap gap-3 items-center justify-center sm:justify-start">
-    <button type="button" id="tab-reg" onclick="switchMode(&#39;reg&#39;)" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-blue-600 text-white">
+    <button type="button" id="tab-reg" onclick="switchMode('reg')" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-blue-600 text-white">
       Registration Certificate
     </button>
-    <button type="button" id="tab-gst" onclick="switchMode(&#39;gst&#39;)" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300">
+    <button type="button" id="tab-gst" onclick="switchMode('gst')" class="px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300">
       GST Certificate
     </button>
   </div>
 
   <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
+    <!-- Left Column: Editor Controls -->
     <div class="lg:col-span-4 bg-white rounded-2xl shadow-md p-4 sm:p-5 border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
         <div>
-          <h2 id="panel-title" class="text-lg font-bold text-slate-900">Edit Letter Fields</h2>
-          <p id="panel-subtitle" class="text-xs text-slate-500">Update any detail &amp; download PDF</p>
+          <h2 id="panel-title" class="text-lg font-bold text-slate-900">Edit Registration Certificate</h2>
+          <p id="panel-subtitle" class="text-xs text-slate-500">Fill fields, set individual font sizes &amp; download PDF</p>
         </div>
         <button type="button" onclick="resetAllFields()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
           Reset
@@ -240,137 +205,348 @@
         <span>Download Editable PDF</span>
       </button>
 
+      <!-- REGISTRATION CERTIFICATE CONTROLS -->
       <div id="reg-controls" class="space-y-3 max-h-[72vh] overflow-y-auto pr-1">
+        <!-- 1. File Upload -->
         <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
-          <label class="block text-xs font-bold text-blue-900">1. Upload PDF / Photo (Registration)</label>
-          <input id="f-doc-upload" type="file" accept="application/pdf,image/*" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
+          <label class="block text-xs font-bold text-blue-900">1. Choose File (Registration PDF / Photo)</label>
+          <input id="f-doc-upload" type="file" accept="application/pdf,image/*" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer" />
           <div class="flex items-center justify-between gap-2">
             <label class="text-[11px] font-semibold text-slate-700">Opacity:</label>
-            <input id="f-doc-opacity" type="range" min="0.2" max="1" step="0.05" value="1" class="w-32">
+            <input id="f-doc-opacity" type="range" min="0.2" max="1" step="0.05" value="1" class="w-32" />
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="extractPdfTextBlocks()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
               Load PDF Text Boxes
             </button>
             <button type="button" onclick="clearUploadedDoc()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 cursor-pointer">
-              Remove PDF
-            </button>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-          <label class="block text-xs font-bold text-emerald-950">2. Edit / Remove / Add Text on PDF</label>
-          <textarea id="f-new-text" rows="2" placeholder="Naya text likhein ya neeche se kisi text ko edit/remove karein..." class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 hindi-text"></textarea>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Font Size (px)</label>
-              <input id="f-text-size" type="number" min="10" max="64" value="14" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Text Color</label>
-              <input id="f-text-color" type="color" value="#111827" class="w-full h-8 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer">
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
-              + Add Text
-            </button>
-            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
-              + Preset Fields
-            </button>
-            <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">
-              Remove Selected
-            </button>
-          </div>
-          <div id="custom-text-list" class="space-y-1.5 pt-1 max-h-56 overflow-y-auto"></div>
-        </div>
-      </div>
-
-      <div id="gst-controls" class="space-y-3 max-h-[72vh] overflow-y-auto pr-1 hidden">
-        <div class="p-3 rounded-xl bg-green-50/80 border border-green-200 space-y-2.5">
-          <label class="block text-xs font-bold text-green-900">1. Choose Your File (GST Certificate Photo / PDF)</label>
-          <input id="gst-doc-upload" type="file" accept="image/*,application/pdf" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 cursor-pointer">
-          <div class="flex gap-2">
-            <button type="button" onclick="resetGstPositions()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">
-              Reset Positions
-            </button>
-            <button type="button" onclick="clearGstDoc()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 cursor-pointer">
               Remove File
             </button>
           </div>
         </div>
 
+        <!-- 2. Direct Registration Certificate Fields + Per-Field Font Size -->
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <h3 class="text-xs font-bold text-slate-800">2. Fill GST Details (Pre-filled Default Ready)</h3>
+          <h3 class="text-xs font-bold text-slate-800">2. Registration Fields &amp; Individual Font Size (px)</h3>
 
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-700">Customer Name (Bill To)</label>
-            <input id="g-name" type="text" value="ATUL GORDHANDAS DANI" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Title</label>
+              <input id="f-title" type="text" value="KERALA STATE LOTTERIES" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-title" type="number" min="8" max="64" value="24" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Subtitle</label>
+              <input id="f-subtitle" type="text" value="Directorate of kerala State Lotteries" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-subtitle" type="number" min="8" max="48" value="14" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Address</label>
+              <textarea id="f-address" rows="2" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">1st Floor, Vikas Bhavan,
+Brigadier Rd, University of Kerala
+Thiruvananthapuram, Kerala 695033</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-address" type="number" min="8" max="36" value="12" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700">Date</label>
-              <input id="g-date" type="text" value="25/12/2026" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <label class="block text-[11px] font-semibold text-slate-700">Email</label>
+              <input id="f-email" type="text" value="Kl9014092@gmail.com" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700">Ref Id / No.</label>
-              <input id="g-ref" type="text" value="76890647213" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <label class="block text-[11px] font-semibold text-slate-700">Helpline No</label>
+              <input id="f-helpline" type="text" value="+919695955273" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">To</label>
+              <input id="f-to" type="text" value="Kerala Government lottery" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Barcode</label>
+              <input id="f-barcode" type="text" value="5 012345 678900" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Customer Name</label>
+              <input id="f-cust-name" type="text" value="" placeholder="Enter Customer Name" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-cust-name" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Ticket Number</label>
+              <input id="f-ticket" type="text" value="KL 172110" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-ticket" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Customer Account No</label>
+              <input id="f-cust-acc" type="text" value="6737" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Aadhar Number</label>
+              <input id="f-aadhar" type="text" value="XXXXXXXXXXXX" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Customer IFSC Code</label>
+              <input id="f-cust-ifsc" type="text" value="SBIN0075048" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700">Date</label>
+                <input id="f-date" type="text" value="24/11/2026" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600">Date Font</label>
+                <input id="fs-date" type="number" min="8" max="36" value="13" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Lottery Amount</label>
+              <input id="f-amount" type="text" value="₹ 12,00,000/-" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-amount" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Registration Fee</label>
+              <input id="f-reg-fee" type="text" value="₹ 6,999/-" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-reg-fee" type="number" min="8" max="42" value="13" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end pt-1 border-t border-slate-200">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Pay Name</label>
+              <input id="f-pay-name" type="text" value="K MURWGESAN" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-pay-name" type="number" min="8" max="36" value="13" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Pay A/C No</label>
+              <input id="f-pay-acc" type="text" value="XXXXXXXX6445" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700">Pay IFSC</label>
+              <input id="f-pay-ifsc" type="text" value="SBINXXX0548" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Refundable Amount</label>
+              <input id="f-refundable" type="text" value="Refundable amount 6,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600">Font (px)</label>
+              <input id="fs-refundable" type="number" min="8" max="42" value="14" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700">Bill Type / Description</label>
-            <input id="g-desc" type="text" value="Good &amp; Service Tax" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+            <label class="block text-[11px] font-semibold text-slate-700">English Message</label>
+            <textarea id="f-msg-en" rows="2" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.</textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700">Regional Message</label>
+            <textarea id="f-msg-hi" rows="2" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white hindi-text">கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.</textarea>
+          </div>
+
+          <div class="space-y-1.5 pt-1 border-t border-slate-200">
+            <label class="block text-[11px] font-semibold text-red-700">Notes</label>
+            <input id="f-note-1" type="text" value="1. Registration fee is applicable by Kerala Govt for prize money above Rs. 4 lakh." class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            <input id="f-note-2" type="text" value="2. No charge are deducted from the prize money." class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            <input id="f-note-3" type="text" value="3. Registration charge cash deposit are not allowed." class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+        </div>
+
+        <!-- 3. Overlay Text Boxes (For Uploaded PDF/Photo Editing) -->
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <label class="block text-xs font-bold text-emerald-950">3. Overlay Text on Uploaded PDF / Photo</label>
+          <textarea id="f-new-text" rows="2" placeholder="Naya text likhein ya neeche se kisi text ko edit/remove karein..." class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 hindi-text"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Font Size (px)</label>
+              <input id="f-text-size" type="number" min="8" max="64" value="14" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Text Color</label>
+              <input id="f-text-color" type="color" value="#111827" class="w-full h-8 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="addCustomTextOverlay()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">+ Add Text</button>
+            <button type="button" onclick="insertPresetLetterFields()" class="py-2 px-2.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">+ Preset Fields</button>
+            <button type="button" onclick="deleteSelectedText()" class="py-2 px-3 text-xs font-semibold rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 cursor-pointer">Remove Selected</button>
+          </div>
+          <div id="custom-text-list" class="space-y-1.5 pt-1 max-h-56 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- GST CERTIFICATE CONTROLS (Individual Font Size for Every Field!) -->
+      <div id="gst-controls" class="space-y-3 max-h-[72vh] overflow-y-auto pr-1 hidden">
+        <div class="p-3 rounded-xl bg-green-50/80 border border-green-200 space-y-2.5">
+          <label class="block text-xs font-bold text-green-900">1. Choose Your File (GST Certificate Photo / PDF)</label>
+          <input id="gst-doc-upload" type="file" accept="image/*,application/pdf" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 cursor-pointer" />
+          <div class="flex gap-2">
+            <button type="button" onclick="resetGstPositions()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer">Reset Positions &amp; Sizes</button>
+            <button type="button" onclick="clearGstDoc()" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 cursor-pointer">Remove File</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <h3 class="text-xs font-bold text-slate-800">2. Fill GST Details &amp; Individual Font Size (px)</h3>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Customer Name (Bill To)</label>
+              <input id="g-name" type="text" value="ATUL GORDHANDAS DANI" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-green-800">Name Font</label>
+              <input id="gfs-name" type="number" min="8" max="64" value="21" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-1 items-end">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-700">Date</label>
+                <input id="g-date" type="text" value="25/12/2026" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-semibold text-green-800">Font</label>
+                <input id="gfs-date" type="number" min="8" max="48" value="19" class="w-full px-1 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 items-end">
+              <div class="col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-700">Ref Id / No.</label>
+                <input id="g-ref" type="text" value="76890647213" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-semibold text-green-800">Font</label>
+                <input id="gfs-ref" type="number" min="8" max="48" value="19" class="w-full px-1 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Bill Type / Description</label>
+              <input id="g-desc" type="text" value="Good &amp; Service Tax" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-green-800">Font (px)</label>
+              <input id="gfs-desc" type="number" min="8" max="48" value="17" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700">Total Amount</label>
-              <input id="g-total-amt" type="text" value="₹ 12,00,000" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <input id="g-total-amt" type="text" value="₹ 12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="gfs-total-amt" type="number" min="8" max="48" value="17" title="Total Amount Font Size" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700">GST</label>
-              <input id="g-gst-col" type="text" value="4.5%(₹54,000)" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <input id="g-gst-col" type="text" value="4.5%(₹54,000)" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="gfs-gst-col" type="number" min="8" max="48" value="17" title="GST Font Size" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700">Amount</label>
-              <input id="g-amt-col" type="text" value="₹12,00,000" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <input id="g-amt-col" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="gfs-amt-col" type="number" min="8" max="48" value="17" title="Amount Font Size" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
             </div>
           </div>
 
           <div class="pt-1 border-t border-slate-200">
-            <p class="text-[11px] font-bold text-green-800 mb-1.5">SGST Row</p>
+            <p class="text-[11px] font-bold text-green-800 mb-1.5">SGST Row (Value + Font px)</p>
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Taxable Amt</label>
-                <input id="g-sgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-sgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-sgst-taxable" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Rate</label>
-                <input id="g-sgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-sgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-sgst-rate" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Tax Amt</label>
-                <input id="g-sgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-sgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-sgst-tax" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
             </div>
           </div>
 
           <div class="pt-1 border-t border-slate-200">
-            <p class="text-[11px] font-bold text-green-800 mb-1.5">CGST Row</p>
+            <p class="text-[11px] font-bold text-green-800 mb-1.5">CGST Row (Value + Font px)</p>
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Taxable Amt</label>
-                <input id="g-cgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-cgst-taxable" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-cgst-taxable" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Rate</label>
-                <input id="g-cgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-cgst-rate" type="text" value="2.25%" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-cgst-rate" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-600">Tax Amt</label>
-                <input id="g-cgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+                <input id="g-cgst-tax" type="text" value="₹27,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <input id="gfs-cgst-tax" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
               </div>
             </div>
           </div>
@@ -378,74 +554,92 @@
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700">Total</label>
-              <input id="g-final-total" type="text" value="₹12,00,000" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <input id="g-final-total" type="text" value="₹12,00,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="gfs-final-total" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700">Sub-Total</label>
-              <input id="g-sub-total" type="text" value="₹12,54,000" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+              <input id="g-sub-total" type="text" value="₹12,54,000" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+              <input id="gfs-sub-total" type="number" min="8" max="48" value="18" class="mt-1 w-full px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-700">Invoice Amount In Words</label>
-            <input id="g-words" type="text" value="Rupees Twelve Lakh Fifty Four Thousand Only" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-700">Invoice Amount In Words</label>
+              <input id="g-words" type="text" value="Rupees Twelve Lakh Fifty Four Thousand Only" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-green-800">Font (px)</label>
+              <input id="gfs-words" type="number" min="8" max="42" value="18" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
           </div>
 
           <div class="pt-1 border-t border-slate-200">
-            <label class="block text-[11px] font-semibold text-slate-700">Description (Black heading + editable text)</label>
-            <textarea id="g-terms-desc" rows="3" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white hindi-text">Good &amp; Service TAX
-Just You Need To Pay Goods &amp; Service Tax SGST(2.25%) INR 27,000/- &amp; CGST(2.25%) INR 27,000/- Refundable Money Only</textarea>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="text-[11px] font-semibold text-slate-700">Description</label>
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] text-green-800 font-semibold">Font:</span>
+                <input id="gfs-terms-desc" type="number" min="8" max="42" value="18" class="w-16 px-1.5 py-0.5 text-[11px] border border-slate-300 rounded bg-green-50" />
+              </div>
+            </div>
+            <textarea id="g-terms-desc" rows="3" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white hindi-text">Good &amp; Service TAX Just You Need To Pay Goods &amp; Service Tax SGST(2.25%) INR 27,000/- &amp; CGST(2.25%) INR 27,000/- Refundable Money Only</textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-1">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700">Font Size (px)</label>
-              <input id="g-font-size" type="number" min="10" max="42" value="18" class="w-full px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white">
+              <label class="block text-[11px] font-semibold text-slate-700">Default Text Color</label>
+              <input id="g-font-color" type="color" value="#111827" class="w-full h-7 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700">Text Color</label>
-              <input id="g-font-color" type="color" value="#111827" class="w-full h-7 px-1 py-0.5 border border-slate-300 rounded-lg bg-white cursor-pointer">
+              <label class="block text-[11px] font-semibold text-slate-700">Selected Box Tip</label>
+              <div class="text-[10px] text-slate-500 leading-tight pt-1">Drag any box on preview to move.</div>
             </div>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Right Column: Live Document Preview -->
     <div class="lg:col-span-8 bg-slate-300 rounded-2xl p-3 sm:p-5 preview-stage">
       <div id="letter-scale-box" class="letter-scale-box">
         <div id="letter-sheet" class="letter-sheet">
 
+          <!-- Uploaded PDF or Photo Layer (Registration) -->
           <div id="o-doc-layer" class="uploaded-doc-layer">
             <canvas id="o-doc-canvas" class="hidden"></canvas>
-            <img id="o-doc-img" alt="Uploaded Document" class="hidden">
+            <img id="o-doc-img" alt="Uploaded Document" class="hidden" />
           </div>
 
+          <!-- Uploaded PDF or Photo Layer (GST) -->
           <div id="gst-doc-layer" class="uploaded-doc-layer">
             <canvas id="gst-doc-canvas" class="hidden"></canvas>
-            <img id="gst-doc-img" alt="Uploaded GST Certificate" class="hidden">
+            <img id="gst-doc-img" alt="Uploaded GST Certificate" class="hidden" />
           </div>
 
+          <!-- Central Watermark -->
           <div id="o-default-watermark" class="watermark-emblem" aria-hidden="true">
             <svg viewBox="0 0 200 220" class="w-56 h-60 mx-auto fill-stone-500">
-              <circle cx="100" cy="65" r="36"></circle>
-              <circle cx="52" cy="82" r="24"></circle>
-              <circle cx="148" cy="82" r="24"></circle>
-              <rect x="65" y="102" width="70" height="75" rx="14"></rect>
-              <rect x="40" y="177" width="120" height="12" rx="4"></rect>
+              <circle cx="100" cy="65" r="36" />
+              <circle cx="52" cy="82" r="24" />
+              <circle cx="148" cy="82" r="24" />
+              <rect x="65" y="102" width="70" height="75" rx="14" />
+              <rect x="40" y="177" width="120" height="12" rx="4" />
             </svg>
             <div class="text-xl font-bold tracking-widest text-stone-600 mt-1 hindi-text">सत्यमेव जयते</div>
           </div>
 
           <div id="o-default-content" class="letter-content">
+            <!-- Top Header -->
             <div class="flex items-center justify-center gap-4 mb-3">
               <div class="w-16 h-14 shrink-0 flex items-center justify-center rounded-lg bg-amber-50/80 border border-amber-300/80 p-1">
-                <img id="o-header-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png" alt="State Emblem Logo" class="w-full h-full object-contain" onerror="this.style.display=&#39;none&#39;; document.getElementById(&#39;o-header-logo-fallback&#39;).classList.remove(&#39;hidden&#39;);">
+                <img id="o-header-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/120px-Emblem_of_India.svg.png" alt="State Emblem Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; document.getElementById('o-header-logo-fallback').classList.remove('hidden');" />
                 <svg id="o-header-logo-fallback" viewBox="0 0 80 70" class="hidden w-14 h-12" aria-hidden="true">
-                  <circle cx="40" cy="24" r="10" fill="#d97706"></circle>
-                  <circle cx="22" cy="30" r="7" fill="#b45309"></circle>
-                  <circle cx="58" cy="30" r="7" fill="#b45309"></circle>
-                  <rect x="25" y="36" width="30" height="18" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2"></rect>
-                  <rect x="18" y="54" width="44" height="8" rx="2" fill="#92400e"></rect>
+                  <circle cx="40" cy="24" r="10" fill="#d97706" />
+                  <circle cx="22" cy="30" r="7" fill="#b45309" />
+                  <circle cx="58" cy="30" r="7" fill="#b45309" />
+                  <rect x="25" y="36" width="30" height="18" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2" />
+                  <rect x="18" y="54" width="44" height="8" rx="2" fill="#92400e" />
                   <text x="40" y="61" text-anchor="middle" font-size="5.5" font-weight="700" fill="#ffffff">KERALA</text>
                 </svg>
               </div>
@@ -455,6 +649,7 @@ Just You Need To Pay Goods &amp; Service Tax SGST(2.25%) INR 27,000/- &amp; CGST
               </div>
             </div>
 
+            <!-- Address & Contact Box -->
             <div class="border border-slate-500 rounded-md px-3.5 py-2 flex justify-between items-start gap-6 text-xs leading-snug mb-3 bg-white/35">
               <div>
                 <div class="font-bold text-slate-900">Address:-</div>
@@ -468,20 +663,30 @@ Thiruvananthapuram, Kerala 695033</div>
               </div>
             </div>
 
+            <!-- Letter Title & Barcode -->
             <div class="flex items-center justify-between gap-4 mb-3">
               <div class="text-xl font-bold text-blue-600 pt-1">Lottery Registration Letter</div>
               <div class="border border-slate-500 bg-white px-3.5 py-1.5 text-center w-48">
                 <svg viewBox="0 0 180 46" class="w-full h-9" aria-hidden="true">
-                  <rect x="6" y="2" width="3" height="42" fill="#111827"></rect>
-                  <rect x="12" y="2" width="1.5" height="42" fill="#111827"></rect>
-                  <rect x="17" y="2" width="4" height="42" fill="#111827"></rect>
-                  <rect x="25" y="2" width="2" height="42" fill="#111827"></rect>
-                  <rect x="30" y="2" width="3.5" height="42" fill="#111827"></rect>
+                  <rect x="6" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="12" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="17" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="25" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="30" y="2" width="3.5" height="42" fill="#111827" />
+                  <rect x="38" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="43" y="2" width="4.5" height="42" fill="#111827" />
+                  <rect x="52" y="2" width="2" height="42" fill="#111827" />
+                  <rect x="57" y="2" width="3" height="42" fill="#111827" />
+                  <rect x="64" y="2" width="1.5" height="42" fill="#111827" />
+                  <rect x="69" y="2" width="4" height="42" fill="#111827" />
+                  <rect x="78" y="2" width="2.5" height="42" fill="#111827" />
+                  <rect x="84" y="2" width="3.5" height="42" fill="#111827" />
                 </svg>
                 <div id="o-barcode" class="text-[11px] font-semibold tracking-widest text-slate-900">5 012345 678900</div>
               </div>
             </div>
 
+            <!-- Two-Column Details Grid -->
             <div class="flex justify-between items-start text-[13px] mb-3.5">
               <div class="space-y-1.5">
                 <div><span class="font-semibold">To:</span> <span id="o-to">Kerala Government lottery</span></div>
@@ -498,16 +703,19 @@ Thiruvananthapuram, Kerala 695033</div>
               </div>
             </div>
 
+            <!-- English Message -->
             <div class="mb-2.5">
               <div id="o-sal-en" class="font-medium mb-0.5 salutation-one-line">respected Sir/Mam:</div>
               <p id="o-msg-en" class="single-line-notice">There is a transfer fee for the winning amount in Kerala lottery if your winning amount is less than 4 lakh then you will not be charged any registration fee, for registration you will have to deposit the registration fee after which it will be transferred to your account after 10 minute will be paid the winning amount.</p>
             </div>
 
+            <!-- Regional Message -->
             <div class="mb-3 hindi-text">
               <div id="o-sal-hi" class="font-semibold mb-0.5 salutation-one-line">மதிப்பிற்குரிய ஐயா/அம்மா,</div>
               <p id="o-msg-hi" class="single-line-notice">கேரள லாட்டரியில் வெற்றித் தொகையைப் பெறுவதற்குப் பரிமாற்றக் கட்டணம் (transfer fee) உண்டு. உங்கள் வெற்றித் தொகை 4 லட்ச ரூபாய்க்கும் குறைவாக இருந்தால், உங்களிடம் எந்தப் பதிவுக்கட்டணமும் (registration fee) வசூலிக்கப்படாது. பதிவு செய்வதற்கு, நீங்கள் குறிப்பிட்ட பதிவுக்கட்டணத்தைச் செலுத்த வேண்டியிருக்கும்; அதன் பிறகு, 10 நிமிடங்களுக்குள் உங்கள் வெற்றித் தொகை உங்கள் வங்கிக் கணக்கிற்கு அனுப்பி வைக்கப்படும்.</p>
             </div>
 
+            <!-- Pay At This Account + Stamp -->
             <div class="flex items-start justify-between gap-6 mb-3">
               <div class="text-[13px] leading-snug">
                 <div class="font-bold mb-0.5">Pay At This Account:</div>
@@ -515,12 +723,11 @@ Thiruvananthapuram, Kerala 695033</div>
                 <div><span class="font-medium">A/C No:</span> <span id="o-pay-acc">XXXXXXXX6445</span></div>
                 <div><span class="font-medium">IFSC Code:</span> <span id="o-pay-ifsc">SBINXXX0548</span></div>
               </div>
-
               <div class="mr-12 flex flex-col items-center">
                 <svg id="o-default-stamp" viewBox="0 0 130 130" class="w-24 h-24 text-blue-700" aria-hidden="true">
-                  <circle cx="65" cy="65" r="56" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="3 2"></circle>
-                  <circle cx="65" cy="65" r="42" fill="none" stroke="#1d4ed8" stroke-width="2"></circle>
-                  <circle cx="65" cy="65" r="24" fill="none" stroke="#1d4ed8" stroke-width="1.5"></circle>
+                  <circle cx="65" cy="65" r="56" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="3 2" />
+                  <circle cx="65" cy="65" r="42" fill="none" stroke="#1d4ed8" stroke-width="2" />
+                  <circle cx="65" cy="65" r="24" fill="none" stroke="#1d4ed8" stroke-width="1.5" />
                   <text x="65" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8" letter-spacing="1">KERALA STATE</text>
                   <text x="65" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8" letter-spacing="1">LOTTERY WINNER</text>
                   <text x="65" y="68" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1d4ed8">LOTTERY</text>
@@ -529,11 +736,10 @@ Thiruvananthapuram, Kerala 695033</div>
               </div>
             </div>
 
-            <div>
-              <hr class="border-t-2 border-red-500">
-            </div>
+            <div><hr class="border-t-2 border-red-500" /></div>
           </div>
 
+          <!-- Notes -->
           <div id="o-default-notes" class="letter-content text-xs leading-snug pt-1">
             <div class="font-bold text-red-600 text-sm mb-1">Note :-</div>
             <div class="text-red-600 space-y-0.5 pl-4">
@@ -544,14 +750,11 @@ Thiruvananthapuram, Kerala 695033</div>
           </div>
 
           <div id="o-custom-text-layer" class="custom-text-overlay-layer"></div>
-
           <div id="gst-empty-hint" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 pointer-events-none z-1">
             <div class="text-lg font-bold">GST Certificate Mode</div>
             <div class="text-sm mt-1">Default values active hain; photo upload karke drag bhi kar sakte hain</div>
           </div>
-
           <div id="gst-overlay-layer" class="custom-text-overlay-layer hidden"></div>
-
         </div>
       </div>
     </div>
@@ -566,28 +769,58 @@ Thiruvananthapuram, Kerala 695033</div>
     let dragOffsetX = 0;
     let dragOffsetY = 0;
 
-    // Coordinates calibrated to match the uploaded Kerala GST certificate layout
+    const regFieldPairs = [
+      ["f-title", "o-title", "fs-title"],
+      ["f-subtitle", "o-subtitle", "fs-subtitle"],
+      ["f-address", "o-address", "fs-address"],
+      ["f-email", "o-email", null],
+      ["f-helpline", "o-helpline", null],
+      ["f-barcode", "o-barcode", null],
+      ["f-to", "o-to", null],
+      ["f-cust-name", "o-cust-name", "fs-cust-name"],
+      ["f-ticket", "o-ticket", "fs-ticket"],
+      ["f-cust-acc", "o-cust-acc", null],
+      ["f-aadhar", "o-aadhar", null],
+      ["f-cust-ifsc", "o-cust-ifsc", null],
+      ["f-amount", "o-amount", "fs-amount"],
+      ["f-date", "o-date", "fs-date"],
+      ["f-reg-fee", "o-reg-fee", "fs-reg-fee"],
+      ["f-msg-en", "o-msg-en", null],
+      ["f-msg-hi", "o-msg-hi", null],
+      ["f-pay-name", "o-pay-name", "fs-pay-name"],
+      ["f-pay-acc", "o-pay-acc", null],
+      ["f-pay-ifsc", "o-pay-ifsc", null],
+      ["f-refundable", "o-refundable", "fs-refundable"],
+      ["f-note-1", "o-note-1", null],
+      ["f-note-2", "o-note-2", null],
+      ["f-note-3", "o-note-3", null]
+    ];
+
+    const defaultValues = {};
+    const defaultFontSizes = {};
+
     const gstFields = [
-      { id: 'g-date', label: 'Date', x: 118, y: 171, coverWidth: 135, coverHeight: 24, scale: 1.05, color: '#b45309' },
-      { id: 'g-ref', label: 'Ref Id', x: 120, y: 196, coverWidth: 145, coverHeight: 24, scale: 1.05, color: '#b45309' },
-      { id: 'g-name', label: 'Name', x: 138, y: 243, coverWidth: 370, coverHeight: 30, scale: 1.15, color: '#1e3a8a' },
-      { id: 'g-desc', label: 'Description', x: 84, y: 356, coverWidth: 215, coverHeight: 28, scale: 0.96 },
-      { id: 'g-total-amt', label: 'Total Amount', x: 325, y: 356, coverWidth: 155, coverHeight: 28, scale: 0.96 },
-      { id: 'g-gst-col', label: 'GST', x: 496, y: 356, coverWidth: 155, coverHeight: 28, scale: 0.96 },
-      { id: 'g-amt-col', label: 'Amount', x: 664, y: 356, coverWidth: 110, coverHeight: 28, scale: 0.96 },
-      { id: 'g-sgst-taxable', label: 'SGST Taxable', x: 134, y: 484, coverWidth: 135, coverHeight: 28, scale: 0.98 },
-      { id: 'g-sgst-rate', label: 'SGST Rate', x: 288, y: 484, coverWidth: 75, coverHeight: 28, scale: 0.98 },
-      { id: 'g-sgst-tax', label: 'SGST Tax', x: 378, y: 484, coverWidth: 105, coverHeight: 28, scale: 0.98 },
-      { id: 'g-cgst-taxable', label: 'CGST Taxable', x: 134, y: 538, coverWidth: 135, coverHeight: 28, scale: 0.98 },
-      { id: 'g-cgst-rate', label: 'CGST Rate', x: 288, y: 538, coverWidth: 75, coverHeight: 28, scale: 0.98 },
-      { id: 'g-cgst-tax', label: 'CGST Tax', x: 378, y: 538, coverWidth: 105, coverHeight: 28, scale: 0.98 },
-      { id: 'g-final-total', label: 'Total', x: 656, y: 452, coverWidth: 115, coverHeight: 30, scale: 1.02 },
-      { id: 'g-sub-total', label: 'Sub-Total', x: 656, y: 538, coverWidth: 115, coverHeight: 30, scale: 1.02 },
-      { id: 'g-words', label: 'Words', x: 22, y: 652, coverWidth: 520, coverHeight: 28, scale: 1.0 },
-      { id: 'g-terms-desc', label: 'Terms Description', x: 22, y: 742, coverWidth: 745, coverHeight: 74, wrapText: true, scale: 0.98, hasHeading: true, headingText: 'Description:', headingY: 710 }
+      { id: 'g-date', fontId: 'gfs-date', label: 'Date', x: 118, y: 171, coverWidth: 135, coverHeight: 24, defaultFont: 19, color: '#b45309' },
+      { id: 'g-ref', fontId: 'gfs-ref', label: 'Ref Id', x: 120, y: 196, coverWidth: 145, coverHeight: 24, defaultFont: 19, color: '#b45309' },
+      { id: 'g-name', fontId: 'gfs-name', label: 'Name', x: 138, y: 243, coverWidth: 370, coverHeight: 30, defaultFont: 21, color: '#1e3a8a' },
+      { id: 'g-desc', fontId: 'gfs-desc', label: 'Description', x: 84, y: 356, coverWidth: 215, coverHeight: 28, defaultFont: 17 },
+      { id: 'g-total-amt', fontId: 'gfs-total-amt', label: 'Total Amount', x: 325, y: 356, coverWidth: 155, coverHeight: 28, defaultFont: 17 },
+      { id: 'g-gst-col', fontId: 'gfs-gst-col', label: 'GST', x: 496, y: 356, coverWidth: 155, coverHeight: 28, defaultFont: 17 },
+      { id: 'g-amt-col', fontId: 'gfs-amt-col', label: 'Amount', x: 664, y: 356, coverWidth: 110, coverHeight: 28, defaultFont: 17 },
+      { id: 'g-sgst-taxable', fontId: 'gfs-sgst-taxable', label: 'SGST Taxable', x: 134, y: 484, coverWidth: 135, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-sgst-rate', fontId: 'gfs-sgst-rate', label: 'SGST Rate', x: 288, y: 484, coverWidth: 75, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-sgst-tax', fontId: 'gfs-sgst-tax', label: 'SGST Tax', x: 378, y: 484, coverWidth: 105, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-cgst-taxable', fontId: 'gfs-cgst-taxable', label: 'CGST Taxable', x: 134, y: 538, coverWidth: 135, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-cgst-rate', fontId: 'gfs-cgst-rate', label: 'CGST Rate', x: 288, y: 538, coverWidth: 75, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-cgst-tax', fontId: 'gfs-cgst-tax', label: 'CGST Tax', x: 378, y: 538, coverWidth: 105, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-final-total', fontId: 'gfs-final-total', label: 'Total', x: 656, y: 452, coverWidth: 115, coverHeight: 30, defaultFont: 18 },
+      { id: 'g-sub-total', fontId: 'gfs-sub-total', label: 'Sub-Total', x: 656, y: 538, coverWidth: 115, coverHeight: 30, defaultFont: 18 },
+      { id: 'g-words', fontId: 'gfs-words', label: 'Words', x: 22, y: 652, coverWidth: 520, coverHeight: 28, defaultFont: 18 },
+      { id: 'g-terms-desc', fontId: 'gfs-terms-desc', label: 'Terms Description', x: 22, y: 742, coverWidth: 745, coverHeight: 74, wrapText: true, defaultFont: 18, hasHeading: true, headingText: 'Description:', headingY: 710 }
     ];
 
     let gstPositions = {};
+    let gstDefaultValues = {};
     let draggingGstId = null;
     let gstDragOffsetX = 0;
     let gstDragOffsetY = 0;
@@ -608,7 +841,6 @@ Thiruvananthapuram, Kerala 695033</div>
       const gstControls = document.getElementById('gst-controls');
       const panelTitle = document.getElementById('panel-title');
       const panelSubtitle = document.getElementById('panel-subtitle');
-
       const regLayer = document.getElementById('o-doc-layer');
       const regOverlays = document.getElementById('o-custom-text-layer');
       const gstLayer = document.getElementById('gst-doc-layer');
@@ -625,14 +857,12 @@ Thiruvananthapuram, Kerala 695033</div>
         regControls.classList.add('hidden');
         gstControls.classList.remove('hidden');
         panelTitle.textContent = "Edit GST Certificate";
-        panelSubtitle.textContent = "Pre-filled ready; edit any box & download PDF";
-
+        panelSubtitle.textContent = "Individual font sizes ready; drag any box & download PDF";
         if (wm) wm.style.display = "none";
         if (content) content.style.display = "none";
         if (notes) notes.style.display = "none";
         if (regLayer) regLayer.style.display = "none";
         if (regOverlays) regOverlays.classList.add('hidden');
-
         if (sheet) {
           sheet.style.backgroundColor = "#ffffff";
           sheet.style.border = "1px solid #cbd5e1";
@@ -652,13 +882,11 @@ Thiruvananthapuram, Kerala 695033</div>
         tabGst.className = "px-5 py-2.5 rounded-xl font-bold text-sm shadow transition cursor-pointer bg-white text-slate-700 hover:bg-slate-100 border border-slate-300";
         gstControls.classList.add('hidden');
         regControls.classList.remove('hidden');
-        panelTitle.textContent = "Edit Letter Fields";
-        panelSubtitle.textContent = "Update any detail & download PDF";
-
+        panelTitle.textContent = "Edit Registration Certificate";
+        panelSubtitle.textContent = "Fill fields, set individual font sizes & download PDF";
         if (gstLayer) gstLayer.style.display = "none";
         if (gstOverlays) gstOverlays.classList.add('hidden');
         if (gstHint) gstHint.classList.add('hidden');
-
         if (regOverlays) regOverlays.classList.remove('hidden');
         syncBaseTemplateVisibility(hasRegFile);
         if (hasRegFile && regLayer) regLayer.style.display = "block";
@@ -666,20 +894,52 @@ Thiruvananthapuram, Kerala 695033</div>
       updatePreviewScale();
     }
 
+    function initRegBindings() {
+      regFieldPairs.forEach(([inputId, outputId, fontId]) => {
+        const inputEl = document.getElementById(inputId);
+        const outputEl = document.getElementById(outputId);
+        if (inputEl && outputEl) {
+          defaultValues[inputId] = inputEl.value;
+          outputEl.textContent = inputEl.value;
+          inputEl.addEventListener("input", () => {
+            outputEl.textContent = inputEl.value;
+          });
+        }
+        if (fontId && outputEl) {
+          const fontEl = document.getElementById(fontId);
+          if (fontEl) {
+            defaultFontSizes[fontId] = fontEl.value;
+            outputEl.style.fontSize = `${Number(fontEl.value)}px`;
+            fontEl.addEventListener("input", () => {
+              const px = Math.max(8, Math.min(72, Number(fontEl.value) || 13));
+              outputEl.style.fontSize = `${px}px`;
+            });
+          }
+        }
+      });
+
+      const docUploadEl = document.getElementById("f-doc-upload");
+      const docOpacityEl = document.getElementById("f-doc-opacity");
+      if (docUploadEl) docUploadEl.addEventListener("change", handleDocUpload);
+      if (docOpacityEl) docOpacityEl.addEventListener("input", applyDocLayerModeAndOpacity);
+    }
+
     function initGstBindings() {
-      const sizeInput = document.getElementById('g-font-size');
       const colorInput = document.getElementById('g-font-color');
       const uploadInput = document.getElementById('gst-doc-upload');
-
       gstFields.forEach(f => {
         gstPositions[f.id] = { x: f.x, y: f.y };
         const el = document.getElementById(f.id);
         if (el) {
+          gstDefaultValues[f.id] = el.value;
           el.addEventListener('input', renderGstOverlays);
         }
+        const fontEl = document.getElementById(f.fontId);
+        if (fontEl) {
+          defaultFontSizes[f.fontId] = String(f.defaultFont);
+          fontEl.addEventListener('input', renderGstOverlays);
+        }
       });
-
-      if (sizeInput) sizeInput.addEventListener('input', renderGstOverlays);
       if (colorInput) colorInput.addEventListener('input', renderGstOverlays);
       if (uploadInput) uploadInput.addEventListener('change', handleGstDocUpload);
     }
@@ -687,9 +947,13 @@ Thiruvananthapuram, Kerala 695033</div>
     function resetGstPositions() {
       gstFields.forEach(f => {
         gstPositions[f.id] = { x: f.x, y: f.y };
+        const el = document.getElementById(f.id);
+        if (el && gstDefaultValues[f.id] !== undefined) el.value = gstDefaultValues[f.id];
+        const fontEl = document.getElementById(f.fontId);
+        if (fontEl) fontEl.value = String(f.defaultFont);
       });
       renderGstOverlays();
-      showToast("GST positions reset to default.");
+      showToast("GST positions & font sizes reset to default.");
     }
 
     async function handleGstDocUpload(event) {
@@ -699,7 +963,6 @@ Thiruvananthapuram, Kerala 695033</div>
       const img = document.getElementById('gst-doc-img');
       const hint = document.getElementById('gst-empty-hint');
       if (!file || !layer || !canvas || !img) return;
-
       try {
         if (file.type === "application/pdf" && window.pdfjsLib) {
           showToast("Loading GST PDF...");
@@ -711,7 +974,6 @@ Thiruvananthapuram, Kerala 695033</div>
           canvas.height = viewport.height;
           const ctx = canvas.getContext("2d");
           await page.render({ canvasContext: ctx, viewport }).promise;
-
           img.classList.add("hidden");
           img.removeAttribute("src");
           canvas.classList.remove("hidden");
@@ -767,13 +1029,13 @@ Thiruvananthapuram, Kerala 695033</div>
       const layer = document.getElementById('gst-overlay-layer');
       if (!layer) return;
       layer.innerHTML = "";
-
-      const baseSize = Number(document.getElementById('g-font-size')?.value) || 18;
       const baseColor = document.getElementById('g-font-color')?.value || "#111827";
 
       gstFields.forEach(f => {
         const inputEl = document.getElementById(f.id);
+        const fontEl = document.getElementById(f.fontId);
         const val = inputEl ? inputEl.value : "";
+        const fieldFontSize = Math.max(8, Math.min(72, Number(fontEl?.value) || f.defaultFont || 18));
         const pos = gstPositions[f.id] || { x: f.x, y: f.y };
 
         if (f.hasHeading && f.headingText) {
@@ -781,12 +1043,11 @@ Thiruvananthapuram, Kerala 695033</div>
           heading.className = 'gst-heading-label';
           heading.style.left = `${pos.x}px`;
           heading.style.top = `${f.headingY || (pos.y - 30)}px`;
-          heading.style.fontSize = `${Math.max(16, Math.round(baseSize * 1.15))}px`;
+          heading.style.fontSize = `${Math.max(14, Math.round(fieldFontSize * 1.1))}px`;
           heading.style.color = '#111827';
           heading.textContent = f.headingText;
           layer.appendChild(heading);
         }
-
         if (!val.trim()) return;
 
         const box = document.createElement('div');
@@ -794,10 +1055,9 @@ Thiruvananthapuram, Kerala 695033</div>
         box.className = `gst-overlay-item hindi-text ${selectedGstId === f.id ? 'selected' : ''}`;
         box.style.left = `${pos.x}px`;
         box.style.top = `${pos.y}px`;
-        box.style.fontSize = `${Math.max(10, Math.round(baseSize * (f.scale || 1)))}px`;
+        box.style.fontSize = `${fieldFontSize}px`;
         box.style.color = f.color || baseColor;
-        box.style.lineHeight = f.wrapText ? '1.35' : '1.2';
-
+        box.style.lineHeight = f.wrapText ? '1.35' : '1.22';
         if (f.coverWidth) {
           box.style.minWidth = `${f.coverWidth}px`;
           box.style.minHeight = `${f.coverHeight || 26}px`;
@@ -813,18 +1073,15 @@ Thiruvananthapuram, Kerala 695033</div>
           selectedGstId = f.id;
           document.querySelectorAll('.gst-overlay-item').forEach(el => el.classList.remove('selected'));
           box.classList.add('selected');
-
           const scaleBox = document.getElementById('letter-scale-box');
           const rect = scaleBox ? scaleBox.getBoundingClientRect() : null;
           const currentScale = rect && rect.width ? rect.width / 794 : 1;
           const pointerX = rect ? (e.clientX - rect.left) / currentScale : pos.x;
           const pointerY = rect ? (e.clientY - rect.top) / currentScale : pos.y;
-
           draggingGstId = f.id;
           gstDragOffsetX = pointerX - pos.x;
           gstDragOffsetY = pointerY - pos.y;
         });
-
         layer.appendChild(box);
       });
     }
@@ -841,6 +1098,7 @@ Thiruvananthapuram, Kerala 695033</div>
       const offsetX = Math.round((794 - viewport.width) / 2);
       const offsetY = Math.round((1123 - viewport.height) / 2);
       const rawItems = [];
+
       (textContent.items || []).forEach((txtItem) => {
         const str = (txtItem.str || "").trim().replace(/\s+/g, " ");
         if (!str) return;
@@ -854,6 +1112,7 @@ Thiruvananthapuram, Kerala 695033</div>
         const yPx = Math.max(0, Math.min(1080, Math.round(offsetY + mappedY - fontSizePx * 0.85)));
         rawItems.push({ text: str, fontSize: fontSizePx, color: "#111827", x: xPx, y: yPx });
       });
+
       rawItems.sort((a, b) => Math.abs(a.y - b.y) > 8 ? a.y - b.y : a.x - b.x);
       const groupedLines = [];
       rawItems.forEach((item) => {
@@ -876,6 +1135,7 @@ Thiruvananthapuram, Kerala 695033</div>
           });
         }
       });
+
       overlayItems = groupedLines.map((line) => ({
         id: line.id,
         text: line.text.trim(),
@@ -903,7 +1163,6 @@ Thiruvananthapuram, Kerala 695033</div>
       const wm = document.getElementById("o-default-watermark");
       const content = document.getElementById("o-default-content");
       const notes = document.getElementById("o-default-notes");
-
       if (hasUploadedDoc) {
         if (sheet) {
           sheet.style.backgroundColor = "#ffffff";
@@ -989,7 +1248,6 @@ Thiruvananthapuram, Kerala 695033</div>
             dragOffsetY = pointerY - item.y;
           }
         });
-
         layer.appendChild(box);
       });
       renderOverlayListOnly();
@@ -1047,7 +1305,19 @@ Thiruvananthapuram, Kerala 695033</div>
           const targetBox = document.getElementById(`overlay-box-${item.id}`);
           if (targetBox) targetBox.textContent = item.text;
         };
+        const sizeInput = document.createElement("input");
+        sizeInput.type = "number";
+        sizeInput.min = "8";
+        sizeInput.max = "64";
+        sizeInput.value = item.fontSize;
+        sizeInput.className = "w-20 px-1.5 py-0.5 text-xs border border-slate-300 rounded";
+        sizeInput.oninput = () => {
+          item.fontSize = Number(sizeInput.value) || 14;
+          const targetBox = document.getElementById(`overlay-box-${item.id}`);
+          if (targetBox) targetBox.style.fontSize = `${item.fontSize}px`;
+        };
         row.appendChild(textInput);
+        row.appendChild(sizeInput);
         listEl.appendChild(row);
       });
     }
@@ -1059,7 +1329,7 @@ Thiruvananthapuram, Kerala 695033</div>
       const rawText = textarea ? textarea.value.trim() : "";
       if (!rawText) return showToast("Pehle text likhein!");
       const id = `txt_${Date.now()}`;
-      overlayItems.push({ id, text: rawText, fontSize: Number(sizeEl?.value) || 16, color: colorEl?.value || "#111827", x: 80, y: 140 });
+      overlayItems.push({ id, text: rawText, fontSize: Number(sizeEl?.value) || 14, color: colorEl?.value || "#111827", x: 80, y: 140 });
       selectedOverlayId = id;
       textarea.value = "";
       renderOverlayItems();
@@ -1069,8 +1339,8 @@ Thiruvananthapuram, Kerala 695033</div>
       overlayItems.push({
         id: `preset_${Date.now()}`,
         label: "Refundable Amount",
-        text: "Refundable amount 6,000",
-        fontSize: 14,
+        text: document.getElementById("f-refundable")?.value || "Refundable amount 6,000",
+        fontSize: Number(document.getElementById("fs-refundable")?.value) || 14,
         color: "#111827",
         x: 486,
         y: 858
@@ -1105,7 +1375,27 @@ Thiruvananthapuram, Kerala 695033</div>
       const canvas = document.getElementById("o-doc-canvas");
       const img = document.getElementById("o-doc-img");
       if (!file || !layer || !canvas || !img) return;
-      if (file.type.startsWith("image/")) {
+      if (file.type === "application/pdf" && window.pdfjsLib) {
+        const arrayBuffer = await file.arrayBuffer();
+        lastUploadedPdfBuffer = arrayBuffer.slice(0);
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const page = await pdfDoc.getPage(1);
+        const viewport = page.getViewport({ scale: 1.5 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        canvas.classList.remove("hidden");
+        hasRegFile = true;
+        if (currentMode === 'reg') {
+          layer.style.display = "block";
+          syncBaseTemplateVisibility(true);
+          applyDocLayerModeAndOpacity();
+        }
+        await extractPdfTextBlocksFromBuffer(lastUploadedPdfBuffer);
+      } else if (file.type.startsWith("image/")) {
         const reader = new FileReader();
         reader.onload = () => {
           canvas.classList.add("hidden");
@@ -1124,7 +1414,21 @@ Thiruvananthapuram, Kerala 695033</div>
 
     function clearUploadedDoc() {
       hasRegFile = false;
+      lastUploadedPdfBuffer = null;
+      const input = document.getElementById("f-doc-upload");
       const layer = document.getElementById("o-doc-layer");
+      const canvas = document.getElementById("o-doc-canvas");
+      const img = document.getElementById("o-doc-img");
+      if (input) input.value = "";
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx && ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.classList.add("hidden");
+      }
+      if (img) {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+      }
       if (layer) layer.style.display = "none";
       if (currentMode === 'reg') syncBaseTemplateVisibility(false);
     }
@@ -1139,10 +1443,7 @@ Thiruvananthapuram, Kerala 695033</div>
     }
 
     function initLiveBindings() {
-      const docUploadEl = document.getElementById("f-doc-upload");
-      const docOpacityEl = document.getElementById("f-doc-opacity");
-      if (docUploadEl) docUploadEl.addEventListener("change", handleDocUpload);
-      if (docOpacityEl) docOpacityEl.addEventListener("input", applyDocLayerModeAndOpacity);
+      initRegBindings();
       initGstBindings();
       syncBaseTemplateVisibility(false);
       renderOverlayItems();
@@ -1153,7 +1454,23 @@ Thiruvananthapuram, Kerala 695033</div>
       if (currentMode === 'gst') {
         resetGstPositions();
       } else {
+        regFieldPairs.forEach(([inputId, outputId, fontId]) => {
+          const inputEl = document.getElementById(inputId);
+          const outputEl = document.getElementById(outputId);
+          if (inputEl && outputEl) {
+            inputEl.value = defaultValues[inputId] ?? "";
+            outputEl.textContent = inputEl.value;
+          }
+          if (fontId && outputEl) {
+            const fontEl = document.getElementById(fontId);
+            if (fontEl) {
+              fontEl.value = defaultFontSizes[fontId] ?? "13";
+              outputEl.style.fontSize = `${Number(fontEl.value)}px`;
+            }
+          }
+        });
         overlayItems = [];
+        selectedOverlayId = null;
         renderOverlayItems();
         clearUploadedDoc();
       }
@@ -1168,7 +1485,6 @@ Thiruvananthapuram, Kerala 695033</div>
       const prevTransform = scaleBox ? scaleBox.style.transform : "";
       const prevBorder = sheet ? sheet.style.border : "";
       let tempCanvasImg = null;
-
       try {
         btn.disabled = true;
         btn.textContent = "Generating PDF...";
@@ -1177,7 +1493,6 @@ Thiruvananthapuram, Kerala 695033</div>
           sheet.classList.add("exporting-pdf");
           sheet.style.border = "none";
         }
-
         if (docCanvas && !docCanvas.classList.contains("hidden") && docCanvas.width > 0 && docCanvas.height > 0) {
           tempCanvasImg = document.createElement("img");
           tempCanvasImg.src = docCanvas.toDataURL("image/png");
@@ -1185,7 +1500,6 @@ Thiruvananthapuram, Kerala 695033</div>
           docCanvas.classList.add("hidden");
           docCanvas.parentNode.appendChild(tempCanvasImg);
         }
-
         if (docImg && !docImg.classList.contains("hidden") && docImg.src) {
           await new Promise((resolve) => {
             if (docImg.complete) return resolve();
@@ -1193,7 +1507,6 @@ Thiruvananthapuram, Kerala 695033</div>
             docImg.onerror = resolve;
           });
         }
-
         const canvas = await html2canvas(sheet, {
           scale: 2,
           useCORS: true,
@@ -1207,18 +1520,13 @@ Thiruvananthapuram, Kerala 695033</div>
           windowWidth: 1200,
           windowHeight: 1200
         });
-
         const imgData = canvas.toDataURL("image/png");
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = (canvas.height * pageWidth) / canvas.width;
         pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight, undefined, "FAST");
-
-        const filename = currentMode === 'gst'
-          ? `GST_Certificate_${Date.now()}.pdf`
-          : `Lottery_Registration_Letter.pdf`;
-
+        const filename = currentMode === 'gst' ? `GST_Certificate_${Date.now()}.pdf` : `Lottery_Registration_Letter.pdf`;
         const pdfBlob = pdf.output("blob");
         const blobUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement("a");
@@ -1228,7 +1536,6 @@ Thiruvananthapuram, Kerala 695033</div>
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-
         showToast("PDF downloaded successfully!");
       } catch (err) {
         console.error("PDF export error:", err);
@@ -1255,96 +1562,5 @@ Thiruvananthapuram, Kerala 695033</div>
     window.addEventListener("pointerup", handleGlobalPointerUp);
     window.addEventListener("pointercancel", handleGlobalPointerUp);
   </script>
-
-<script data-bard-injected="true" data-bard-page-paginator="true">'use strict';(function(){function E(a){return a.classList&&a.classList.contains("page")&&!(a.parentElement&&a.parentElement.closest(".page"))}function u(){return Array.from(r.querySelectorAll(".page")).filter(E)}function v(a){return a.querySelector(":scope > .page-content")}function t(a){return a.scrollHeight-a.clientHeight<=1}function F(a){return a&&a.children.length&&a.clientHeight?(a.lastElementChild.getBoundingClientRect().bottom-a.getBoundingClientRect().top)/a.clientHeight:0}function Q(a,b){var c=
-[[1E3,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]],d="";for(let [e,f]of c)for(;a>=e;)d+=f,a-=e;return b?d.toUpperCase():d}function R(a){var b=[];a=[...a];var c=0,d=0,e=[];for(var f of a)e.push(d),d+=f.length;for(e.push(d);c<a.length;)if(f=x.get(a[c])){d=c;for(var g=0;d<a.length&&x.get(a[d])&&x.get(a[d]).nu===f.nu;)g=g*10+x.get(a[d]).v,d++;b.push({start:e[c],end:e[d],value:g,kind:"dec",nu:f.nu});c=d}else if(!/[ivxlcdm]/i.test(a[c])||
-c!==0&&/\p{L}/u.test(a[c-1]))c++;else{for(g=c;g<a.length&&/[ivxlcdm]/i.test(a[g]);)g++;let h=a.slice(c,g).join("");if((g===a.length||!/\p{L}/u.test(a[g]))&&S.test(h)&&h.length>0){f=b;d=f.push;c=e[c];var k=e[g];let m={i:1,v:5,x:10,l:50,c:100,d:500,m:1E3},l=0,n=h.toLowerCase();for(let q=0;q<n.length;q++){let p=m[n[q]];l+=p<(m[n[q+1]]||0)?-p:p}d.call(f,{start:c,end:k,value:l,kind:"roman",upper:h===h.toUpperCase()})}c=g}return b}function z(a){return a.querySelector(":scope > .page-footer, :scope > footer")}
-function G(a){a=r.createTreeWalker(a,NodeFilter.SHOW_TEXT);for(var b=[],c="",d;d=a.nextNode();){let e=d.nodeValue,f=0;for(let g of R(e))c+=e.slice(f,g.start)+"#",f=g.end,b.push(Object.assign(g,{node:d}));c+=e.slice(f)}return{toks:b,skeleton:c.replace(/\s+/g," ").trim()}}function A(a,b,c){return b==="right"?a.length-1-c:c}function H(a,b){if(!b||b.node!==a.node)return null;var c=a.node.nodeValue;return a.start<b.start?c.slice(a.end,b.start):c.slice(b.end,a.start)}function I(a){return a!==null&&a.length<=
-12&&!/[\u2014\u2013\u2022|]|page|p\u00e1g|seite|sec|part/i.test(a)}function T(a){var b=[];a.forEach((f,g)=>{(f=z(f))&&b.push(Object.assign({pos:g},G(f)))});if(!b.length||b.some(f=>f.toks.length===0))return null;var c=Math.min(...b.map(f=>f.toks.length)),d=b.length===1?[1]:[1,-1];for(let f of["right","left"])for(let g=0;g<c;g++){let k=b.map(l=>l.toks[A(l.toks,f,g)]);if(!k.every(l=>l.kind===k[0].kind&&l.nu===k[0].nu))continue;let h=k.map((l,n)=>l.value-(b[n].pos+1));if(!h.every(l=>l===h[0]))continue;
-let m=h[0];if(b.length===1&&m!==0)continue;if(b.length===1){var e=A(b[0].toks,f,g);let l=b[0].toks[e-1],n=b[0].toks[e+1];if(l&&l.value===1&&(!n||n.value!==1)&&I(H(l,b[0].toks[e])))continue}c=0;e=null;for(let l of d){if(!b.every(q=>{var p=A(q.toks,f,g)+l;return(q=q.toks[p])&&q.value===a.length+m}))continue;let n=b.map(q=>{var p=A(q.toks,f,g);return H(q.toks[p],q.toks[p+l])});if(n.every(q=>q!==null&&q===n[0])&&I(n[0])){c=l;e=n[0];break}}return{align:f,r:g,totalRel:c,k:m,sep:e,kind:k[0].kind,nu:k[0].nu||
-null}}return null}function U(a){var b=u(),c=b.length+a.k,d=0;b.forEach((e,f)=>{e=z(e);if(!e)return;({toks:e}=G(e));var g=A(e,a.align,a.r);if(e[g]){f=[[e[g],f+1+a.k]];a.totalRel&&e[g+a.totalRel]&&f.push([e[g+a.totalRel],c]);f.sort((k,h)=>h[0].start-k[0].start);for(let [k,h]of f)f=k.node.nodeValue,e=f.slice(0,k.start),g=k.kind==="roman"?Q(h,k.upper):(new Intl.NumberFormat("en-u-nu-"+k.nu,{useGrouping:!1})).format(h),e=e+g+f.slice(k.end),e!==f&&(k.node.nodeValue=e,d++)}});return d}function V(a){return a.tHead?
-a.tHead:(a=(a=a.tBodies[0])&&a.rows[0])&&Array.from(a.cells).every(b=>b.tagName==="TH")?a:null}function W(a){for(var b=0;b<8&&a;b++){if(a.tagName==="TABLE")return(b=a.tBodies[0])&&b.rows.length>1?{kind:"table",table:a,body:b}:null;if(a.children.length>1){b=a.firstElementChild.getBoundingClientRect();if(a.lastElementChild.getBoundingClientRect().top>=b.bottom-4)return{kind:"container",el:a};if(Array.from(a.children).some(c=>{if(c.children.length<=1)return!1;var d=c.firstElementChild.getBoundingClientRect();
-return c.lastElementChild.getBoundingClientRect().top>=d.bottom-4}))return{kind:"multicol",el:a};break}a=a.firstElementChild}return null}function B(a,b,c){for(var d=[];b&&b!==a;b=b.parentElement)d.unshift(b);if(!d.length)return{top:c,inner:c};b=a=null;for(let e of d)d=e.cloneNode(!1),d.removeAttribute("id"),a?b.appendChild(d):(a=d,c.insertBefore(d,c.firstChild)),b=d;return{top:a,inner:b}}function w(a){return a?X.test(a.tagName)?!0:a.children.length<=3&&a.querySelector("h1, h2, h3, h4, h5, h6")?a.getBoundingClientRect().height<=
-64:!1:!1}function Y(a,b,c,d){var e=0;for(let g=0;g<2E3&&!t(c)&&a.children.length>0;g++){let k=a.lastElementChild,h=a.children.length===1;var f;(f=h)||(f=c,f=(k.getBoundingClientRect().top-f.getBoundingClientRect().top)/f.clientHeight<.85);if(f){f=J(a,k,b,c);if(f.m){e+=f.m;if(d&&f.kind)for(let m of f.kind.split("+"))d.add(m);continue}if(h)break}b.insertBefore(k,b.firstChild);e++;for(d&&d.add("nested");a.children.length>1&&w(a.lastElementChild);)b.insertBefore(a.lastElementChild,b.firstChild),e++}return e}
-function J(a,b,c,d){d=d||a;var e=W(b);if(!e)return{m:0};if(e.kind==="table"){var f=V(e.table),g=f&&f.parentElement===e.body?2:1;let {top:n,inner:q}=B(a,e.table.parentElement,c);var k=e.table.cloneNode(!1);k.removeAttribute("id");e.table.tHead&&k.appendChild(e.table.tHead.cloneNode(!0));b=e.body.cloneNode(!1);var h=null;f&&f.parentElement===e.body&&(h=f.cloneNode(!0),b.appendChild(h));k.appendChild(b);for(f=0;!t(d)&&e.body.rows.length>g;)b.insertBefore(e.body.rows[e.body.rows.length-1],h?h.nextSibling:
-b.firstChild),f++;if(f&&(t(d)||a.children.length===1))return q.insertBefore(k,q.firstChild),{m:f,kind:"table-rows"};if(f)for(d=h?1:0;b.rows.length>d;)e.body.appendChild(b.rows[d]);n!==c&&n.remove();return{m:0}}if(e.kind==="multicol"){b=Array.from(e.el.children);let {top:n,inner:q}=B(a,e.el,c);e=b.map(p=>{p=p.cloneNode(!1);p.removeAttribute("id");q.appendChild(p);return p});g=0;a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);for(k=0;k<2E3&&!t(d);k++){h=-1;f=-Infinity;for(let p=
-0;p<b.length;p++){if(b[p].children.length<=(a?1:0))continue;let K=b[p].lastElementChild.getBoundingClientRect().bottom;K>f&&(f=K,h=p)}if(h<0)break;f=b[h];h=e[h];h.insertBefore(f.lastElementChild,h.firstChild);for(g++;f.children.length>0&&w(f.lastElementChild);)h.insertBefore(f.lastElementChild,h.firstChild),g++}k=b.some(p=>p.children.length>0);if(g&&k&&(t(d)||a))return{m:g,kind:"multicol"};if(g)for(d=0;d<b.length;d++)for(;e[d].firstElementChild;)b[d].appendChild(e[d].firstElementChild);n!==c&&n.remove();
-return{m:0}}var {top:m,inner:l}=B(a,e.el,c);g=new Set;b=Y(e.el,l,d,g);a=a.children.length===1||Array.from(a.children).slice(0,-1).every(w);if(b&&(t(d)||a))return e.el.tagName==="OL"&&(c=parseInt(e.el.getAttribute("start")||"1",10),l.setAttribute("start",String(c+e.el.children.length))),c=g.size?Array.from(g).join("+"):"nested",{m:b,kind:c};if(b)for(;l.firstElementChild;)e.el.appendChild(l.firstElementChild);m!==c&&m.remove();return{m:0}}function Z(a){var b=v(a),c=a.cloneNode(!1);c.removeAttribute("id");
-c.setAttribute("data-paginated","true");var d=b.cloneNode(!1);d.removeAttribute("id");c.appendChild(d);var e=z(a);e&&c.appendChild(e.cloneNode(!0));a.parentNode.insertBefore(c,a.nextSibling);a=0;e=new Set;for(let f=0;f<2E3&&!t(b)&&b.lastElementChild;f++){let g=b.lastElementChild,k=b.children.length===1||Array.from(b.children).slice(0,-1).every(w);if(k||(g.getBoundingClientRect().top-b.getBoundingClientRect().top)/b.clientHeight<.85){let h=J(b,g,d,b);if(h.m){a+=h.m;for(let m of h.kind.split("+"))e.add(m);
-continue}if(k)break}d.insertBefore(g,d.firstChild);a++;for(e.add("blocks");b.children.length>1&&w(b.lastElementChild);)d.insertBefore(b.lastElementChild,d.firstChild),a++}return a===0||d.childNodes.length===0?(c.remove(),{split:!1,kind:"unsplittable"}):{split:!0,kind:Array.from(e).join("+"),stillOverflowsPx:b.scrollHeight-b.clientHeight}}function L(a,b){var c=v(a);if(!c)return 0;for(var d=0;F(c)<.6;){let f=u()[b+1];var e=a;if(!(e&&f&&e.parentNode===f.parentNode&&e.getAttribute("class")===f.getAttribute("class")&&
-!!z(e)===!!z(f)&&v(e)&&v(f)))break;for(e=v(f);e.firstChild;)c.appendChild(e.firstChild);f.remove();d++}return d}function C(a){var b=v(a);if(!b||b.scrollHeight-b.clientHeight>165)return!1;var c=r.defaultView||window,d=c.getComputedStyle(a),e=a.style.paddingTop,f=a.style.paddingBottom,g=b.style.lineHeight,k=Array.from(b.children).slice(1),h=k.map(l=>l.style.marginTop);parseFloat(d.paddingTop)>46&&(a.style.paddingTop="12mm");parseFloat(d.paddingBottom)>31&&(a.style.paddingBottom="8mm");k.forEach(l=>
-{!w(l.previousElementSibling)&&parseFloat(c.getComputedStyle(l).marginTop)>10&&(l.style.marginTop="10px")});if(t(b))return!0;d=Array.from(b.querySelectorAll("th, td"));var m=d.map(l=>[l.style.paddingTop,l.style.paddingBottom]);b.style.lineHeight="1.32";d.forEach(l=>{var n=c.getComputedStyle(l);parseFloat(n.paddingTop)>4&&(l.style.paddingTop="4px");parseFloat(n.paddingBottom)>4&&(l.style.paddingBottom="4px")});if(t(b))return!0;b.style.lineHeight=g;d.forEach((l,n)=>{l.style.paddingTop=m[n][0];l.style.paddingBottom=
-m[n][1]});a.style.paddingTop=e;a.style.paddingBottom=f;k.forEach((l,n)=>{l.style.marginTop=h[n]});return!1}async function D(){r.fonts&&r.fonts.ready&&await r.fonts.ready;await Promise.all(Array.from(r.images).map(a=>a.complete?null:new Promise(b=>{a.onload=a.onerror=b})))}function aa(){var a=0;for(let b of Array.from(r.querySelectorAll(".page-content"))){let c=b.clientWidth;if(c)for(let d of Array.from(b.querySelectorAll("table"))){let e=!1,f=()=>d.getBoundingClientRect().width>c+1||d.scrollWidth>
-c+1,g=()=>{var k=Array.from(d.querySelectorAll("th"));return k.length<3||!k.some(h=>(r.defaultView||window).getComputedStyle(h).whiteSpace==="nowrap")?!1:Array.from(d.rows[0]?d.rows[0].cells:[]).some(h=>h.getBoundingClientRect().width<130&&h.innerText.trim().length>20)};if(f()||g())d.querySelectorAll("th").forEach(k=>{k.style.whiteSpace="normal"}),e=!0;f()&&(d.querySelectorAll("td").forEach(k=>{(r.defaultView||window).getComputedStyle(k).whiteSpace==="nowrap"&&k.innerText.trim().length>12&&(k.style.whiteSpace=
-"normal")}),e=!0);f()&&(d.style.width="100%",d.style.tableLayout="fixed",d.querySelectorAll("th, td").forEach(k=>{k.style.overflowWrap="break-word";k.style.wordBreak="break-word"}),e=!0);e&&a++}}return a}async function M(a){r=a||document;await D();a=aa();var b=u();a={pagesBefore:b.length,splits:[],merged:0,tablesFitted:a,unsplittable:0,scheme:null,footersRewritten:0};if(!b.length)return a;b=T(b);a.scheme=b;var c=0;for(let f=0;f<u().length&&c<60;f++){let g=u()[f],k=v(g);if(!k)continue;t(k)&&F(k)<.6&&
-(a.merged+=L(g,f));if(t(k))continue;if(f===u().length-1&&C(g)){a.squeezed=(a.squeezed||0)+1;continue}var d=Z(g);if(d.split){c++;a.splits.push({page:f+1,kind:d.kind});if(d=u()[f+1])a.merged+=L(d,f+1);!t(k)&&C(g)&&(a.squeezed=(a.squeezed||0)+1)}else C(g)?a.squeezed=(a.squeezed||0)+1:a.unsplittable++}var e=u();e.forEach((f,g)=>{g===e.length-1?(f.style.breakAfter="auto",f.style.pageBreakAfter="auto"):(f.style.removeProperty("break-after"),f.style.removeProperty("page-break-after"))});a.pagesAfter=e.length;
-(c||a.merged)&&b&&(a.footersRewritten=U(b));return a}function N(a){for(let b of Array.from(a||[])){if(b.type===CSSRule.MEDIA_RULE){a=b.media.mediaText;let c=a.split(",").map(d=>{d=d.trim();return/^(only\s+)?print\b/i.test(d)?d.replace(/^(only\s+)?print/i,"all"):/^(only\s+)?screen\b/i.test(d)||/^not\s+print\b/i.test(d)?"not all":d}).join(", ");c!==a&&(b.media.mediaText=c)}b.cssRules&&N(b.cssRules)}}function ba(a){for(let b of Array.from(a.styleSheets)){let c;try{c=b.cssRules}catch(d){continue}N(c)}}
-async function ca(a=300,b=2E3){r=document;await D();await new Promise(c=>{function d(){clearTimeout(e);clearTimeout(f);g.disconnect();c()}var e=setTimeout(d,a),f=setTimeout(d,b),g=new MutationObserver(()=>{clearTimeout(e);e=setTimeout(d,a)});g.observe(document.documentElement,{subtree:!0,attributes:!0,attributeFilter:["src","style"]})});await D()}function da(a){r=document;var b=u();if(!b.length)return!1;var c=b[0].parentNode;if(!b.every(f=>f.parentNode===c))return!1;a=Array.from(a.querySelectorAll(".page")).filter(E);
-if(!a.length)return!1;var d=b[b.length-1].nextSibling,e=document.createDocumentFragment();for(let f of a)e.appendChild(document.importNode(f,!0));b.forEach(f=>f.remove());c.insertBefore(e,d);return!0}function ea(a){var b=a.querySelector('style[data-bard-print-reset="true"]');b||(b=a.createElement("style"),b.setAttribute("data-bard-injected","true"),b.setAttribute("data-bard-print-reset","true"),b.textContent=":where(table) { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; font-variant: inherit; } :where(.page) { width: 210mm; height: 297mm; } @media print { html, body { padding: 0 !important; margin: 0 !important; border: none !important; background: none !important; } .page { margin: 0 !important; border: none !important; break-after: page; page-break-after: always; } .page:last-of-type { break-after: auto !important; page-break-after: auto !important; } }",
-(a.head||a.documentElement).appendChild(b))}function O(a){var b=Array.from(a.querySelectorAll("style")).map(e=>e.textContent||"").join("\n").match(/@page\s*\{[^}]*\bsize\s*:\s*([^;!}]+)/i);if(b){var c=b[1].trim().replace(/\s+/g," "),d=b="";/^(?:a4\s+)?landscape$/i.test(c)?(b="297mm",d="210mm"):/^(?:a4\s+)?portrait$/i.test(c)||/^a4$/i.test(c)?(b="210mm",d="297mm"):/^letter\s+landscape$/i.test(c)?(b="11in",d="8.5in"):/^letter(?:\s+portrait)?$/i.test(c)?(b="8.5in",d="11in"):(c=c.split(" "),c.length===
-2&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[0])&&/^[\d.]+(mm|cm|in|pt|px)$/i.test(c[1])&&(b=c[0],d=c[1]));b&&d&&(c=a.querySelector('style[data-bard-page-size-sync="true"]'),c||(c=a.createElement("style"),c.setAttribute("data-bard-injected","true"),c.setAttribute("data-bard-page-size-sync","true"),(a.head||a.documentElement).appendChild(c)),c.textContent=`.page { width: ${b} !important; height: ${d} !important; }`)}}async function fa(){ea(document);O(document);var a=document.createElement("iframe");a.setAttribute("aria-hidden",
-"true");a.setAttribute("tabindex","-1");a.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden;pointer-events:none;";document.body.appendChild(a);try{let b=null;try{b=a.contentDocument}catch(h){b=null}if(!b){let h=performance.now(),m=await M(document);m.ms=Math.round(performance.now()-h);m.measuredInFrame=!1;m.applied=!!(m.splits.length||m.merged||m.squeezed||m.tablesFitted);return m}let c=document.documentElement.cloneNode(!0);c.querySelectorAll("script").forEach(h=>
-h.remove());c.removeAttribute("data-bard-pagination-done");b.replaceChild(b.adoptNode(c),b.documentElement);let d=Array.from(b.querySelectorAll('link[rel="stylesheet"]'));await Promise.all(d.map(h=>h.sheet?Promise.resolve():new Promise(m=>{h.addEventListener("load",m,{once:!0});h.addEventListener("error",m,{once:!0});setTimeout(m,1500)})));ba(b);O(b);let e=b.querySelector(".page");if(e&&b.defaultView){let h=b.defaultView.getComputedStyle(e),m=Math.round(parseFloat(h.width))||794,l=Math.round(parseFloat(h.height))||
-1123;m>100&&l>100&&(a.style.width=m+"px",a.style.height=l+"px")}let f=performance.now(),g=await M(b);g.ms=Math.round(performance.now()-f);g.measuredInFrame=!0;(g.splits.length||g.merged||g.squeezed||g.tablesFitted)&&da(b)&&(g.applied=!0);r=document;let k=u();k.forEach((h,m)=>{m===k.length-1?(h.style.breakAfter="auto",h.style.pageBreakAfter="auto"):(h.style.removeProperty("break-after"),h.style.removeProperty("page-break-after"))});return g}finally{a.remove(),r=document}}async function P(){var a=document.documentElement;
-try{if(r=document,u().length){await ca();var b=await fa(),c={};for(let e of b.splits)for(let f of e.kind.split("+"))c[f]=(c[f]||0)+1;b.merged&&(c["underflow-merge"]=b.merged);var d={pagesBefore:b.pagesBefore,pagesAfter:b.pagesAfter===void 0?b.pagesBefore:b.pagesAfter,splits:b.splits.length,kinds:c,unsplittable:b.unsplittable,footerScheme:!!b.scheme,footersRewritten:b.footersRewritten,applied:!!b.applied,measuredInFrame:!!b.measuredInFrame,ms:b.ms};window.__bardPagePaginatorReport=d;console.info("[bard-page-paginator]",
-JSON.stringify(d));a.setAttribute("data-bard-pagination-done","1")}else a.setAttribute("data-bard-pagination-done","skipped")}catch(e){console.error("[bard-page-paginator] failed",e),a.setAttribute("data-bard-pagination-done","error")}}if(!window.__bardPagePaginatorStarted){window.__bardPagePaginatorStarted=!0;var r=document,X=/^H[1-6]$/,y="latn arab arabext beng deva fullwide gujr guru khmr knda laoo mlym mymr orya tamldec telu thai tibt hanidec".split(" "),x=new Map;for(let a of y){let b;try{b=
-new Intl.NumberFormat("en-u-nu-"+a,{useGrouping:!1})}catch(c){continue}for(y=0;y<=9;y++){let c=b.format(y);[...c].length!==1||x.has(c)||x.set(c,{nu:a,v:y})}}var S=/^(m{0,3})(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/i;document.readyState==="complete"?P():window.addEventListener("load",P,{once:!0})}})();
-</script><script data-bard-injected="true">
-(function() {
-  async function fetchFifeImageBlobUsingAlr(urlString) {
-    if (urlString.startsWith('blob:') || urlString.startsWith('data:')) {
-      throw new Error('Input URL is already a blob or data URL.');
-    }
-    var url = new URL(urlString, window.location.href);
-    url.searchParams.set('alr', 'yes');
-    for (var i = 0; i < 5; i++) {
-      var response = await fetch(url.toString(), {credentials: 'include'});
-      if (!response.ok) {
-        throw new Error('Fetch received not OK response: ' + response.status);
-      }
-      var contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.startsWith('text/plain')) {
-        var blob = await response.blob();
-        if (blob.size > 0 && blob.type.startsWith('image/')) {
-          return blob;
-        }
-        throw new Error('Fetched blob is not a valid image.');
-      }
-      url = new URL(await response.text());
-    }
-    throw new Error('Exceeded maximum number of redirects.');
-  }
-
-  async function updateImageSourcesUsingAlr() {
-    var imgs = Array.from(document.querySelectorAll('img'));
-    await Promise.all(imgs.map(async function(img) {
-      if (img.src && img.src.includes('googleusercontent')) {
-        try {
-          var blob = await fetchFifeImageBlobUsingAlr(img.src);
-          img.src = URL.createObjectURL(blob);
-        } catch (e) {}
-      }
-    }));
-
-    var elements = document.querySelectorAll('[style*="googleusercontent"]');
-    var urlRegex = /url\((['"]?)(https?:\/\/.*?googleusercontent.*?)\1\)/;
-    await Promise.all(Array.from(elements).map(async function(el) {
-      var bg = el.style.backgroundImage;
-      var match = bg ? bg.match(urlRegex) : null;
-      if (match && match[2]) {
-        try {
-          var blob = await fetchFifeImageBlobUsingAlr(match[2]);
-          var blobUrl = URL.createObjectURL(blob);
-          el.style.backgroundImage = bg.replace(match[2], blobUrl);
-        } catch (e) {}
-      }
-    }));
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', updateImageSourcesUsingAlr);
-  } else {
-    updateImageSourcesUsingAlr();
-  }
-})();
-</script></body></html>
+</body>
+</html>
